@@ -709,7 +709,6 @@ bool macgl_virgl_winsys_iosurface_drawn(struct virgl_winsys *vws, uint32_t surfa
                                      NULL, NULL) == kIOReturnSuccess;
 }
 
-/* Waits for the transfer: the kext tracks it as the resource's fence. */
 bool macgl_virgl_winsys_read_back(struct virgl_winsys *vws, uint32_t handle, uint32_t width, uint32_t height,
                                   uint32_t stride, uint64_t offset)
 {

@@ -1,7 +1,6 @@
 #ifndef MACGL_COMPAT_H
 #define MACGL_COMPAT_H
 
-/* Functions the 10.6 SDK lacks, implemented in toolchain/compat.c. */
 #include <sys/types.h>
 #include <time.h>
 

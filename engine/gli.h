@@ -111,7 +111,6 @@ typedef struct GLIWindowData {
     uint32_t sid;
 } GLIWindowData;
 
-/* sid 0 is the display itself rather than a surface on its shielding window. */
 typedef struct GLIFullScreenData {
     GLIWindowData window;
     uint32_t display;

@@ -3,7 +3,6 @@
 
 #include "gli.h"
 
-/* The count is the system's only when argv[1] is Apple's engine. */
 int main(int argc, char **argv)
 {
     void *engine = argc == 2 ? dlopen(argv[1], RTLD_LAZY | RTLD_LOCAL) : NULL;

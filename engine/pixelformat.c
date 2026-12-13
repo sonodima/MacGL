@@ -199,7 +199,6 @@ CGLError gliDestroyPixelFormat(GLIPixelFormat *list)
     return kCGLNoError;
 }
 
-/* st.c only asks whether each buffer exists and chooses its format again. */
 void macgl_visual_from_format(const GLIPixelFormat *format, struct macgl_visual *visual)
 {
     int color_bits = 32;
