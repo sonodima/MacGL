@@ -127,7 +127,6 @@ CGLError gliGetInteger(GLIContext rend, GLenum pname, GLint *params)
         break;
     }
     default:
-        macgl_log("gliGetInteger(%u) unknown", pname);
         params[0] = 0;
         break;
     }

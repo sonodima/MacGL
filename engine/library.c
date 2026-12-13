@@ -45,20 +45,16 @@ unsigned macgl_dispatch_entries(void)
 
 static void init(void)
 {
-    unsigned missing;
-
     if (!macgl_dispatch_entries()) {
-        macgl_log("no usable dispatch table size: reinstall macgl");
+        macgl_log("no usable dispatch table size: reinstall MacGL");
         return;
     }
     if (!macgl_st_init())
         return;
     macgl_context_init();
-    missing = macgl_dispatch_resolve(macgl_st_get_proc_address);
+    macgl_dispatch_resolve(macgl_st_get_proc_address);
     macgl_drawable_install_entries();
     macgl_apple_install_entries();
-    macgl_log("%u of %u dispatch entries unimplemented, %u used by the system", missing, macgl_dispatch_count,
-              macgl_dispatch_entries());
     ready = true;
 }
 
@@ -139,7 +135,6 @@ void gliInitializeLibrary(const io_service_t *accelerators, const uint8_t *indic
         if (!macgl_host.accelerator)
             macgl_host.accelerator = accelerators[i];
     }
-    macgl_log("gliInitializeLibrary: %u displays, accelerator mask 0x%x", count, accelerator_mask);
 }
 
 GLboolean gliGetVersion(GLint *major, GLint *minor, GLuint *engine)
@@ -166,7 +161,6 @@ CGLError gliQueryRendererInfo(GLIRendererInfo **out, GLuint mask)
     if (!out)
         return kCGLBadAddress;
     *out = NULL;
-    macgl_log("gliQueryRendererInfo(0x%x)", mask);
     if (!macgl_engine_init() || !(mask & macgl_display_mask()))
         return kCGLBadCodeModule;
 

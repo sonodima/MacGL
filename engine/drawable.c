@@ -298,7 +298,6 @@ static CGLError attach_window(struct macgl_context *ctx, GLIWindowData *window, 
      * frame. */
     macgl_st_drawable_size(ctx->drawable, &width, &height);
     sized = macgl_window_size(window, &width, &height);
-    macgl_log("window %u/%u: surface 0x%x, %dx%d", window->cid, window->wid, window->sid, width, height);
     ctx->target.window = *window;
     ctx->drawable_type = GLI_DRAWABLE_WINDOW;
     macgl_st_drawable_resize(ctx->drawable, width, height);
@@ -334,8 +333,6 @@ static CGLError attach_pbuffer(struct macgl_context *ctx, const GLIPBufferData *
     }
     if (!macgl_window_size(&surface, &pbuffer.width, &pbuffer.height))
         return kCGLBadDrawable;
-    macgl_log("pbuffer 0x%x: target 0x%x, %dx%d, levels 0-%d, face %u, level %u", data->sid, data->target,
-              pbuffer.width, pbuffer.height, data->max_level, pbuffer.face, pbuffer.level);
     visual.alpha_bits = pbuffer.alpha ? 8 : 0;
     leave(ctx);
     ret = attach(ctx, GLI_DRAWABLE_PBUFFER, pbuffer.width >> pbuffer.level, pbuffer.height >> pbuffer.level, true,
@@ -353,7 +350,6 @@ static CGLError attach_full_screen(struct macgl_context *ctx, GLIFullScreenData 
 {
     CGLError ret;
 
-    macgl_log("full screen: surface 0x%x, display %u, captured %u", full->window.sid, full->display, full->captured);
     if (full->window.sid)
         return attach_window(ctx, &full->window, false);
     leave(ctx);

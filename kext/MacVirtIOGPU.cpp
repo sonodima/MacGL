@@ -4,7 +4,6 @@
 #include <IOKit/IOLib.h>
 #include <IOKit/IOSubMemoryDescriptor.h>
 #include <IOKit/graphics/IOGraphicsInterfaceTypes.h>
-#include <pexpert/pexpert.h>
 #include <sys/proc.h>
 
 #include "Debug.h"
@@ -17,8 +16,6 @@
 
 #define super IOFramebuffer
 OSDefineMetaClassAndStructors(MacVirtIOGPU, IOFramebuffer)
-
-bool gMacVirtIOGPUDebug;
 
 void macglDenied(const char *what)
 {
@@ -90,7 +87,6 @@ bool MacVirtIOGPU::start(IOService *provider)
 
     if (!pci)
         return false;
-    PE_parse_boot_argn("macgl_debug", &gMacVirtIOGPUDebug, sizeof(gMacVirtIOGPUDebug));
     lock_ = IOLockAlloc();
     vram_ = allocateDMA(kVRAMBytes);
     cursor_ = allocateDMA(kCursorSize * kCursorSize * 4);
@@ -357,21 +353,17 @@ void MacVirtIOGPU::publishBlitterPlugin()
 
 void MacVirtIOGPU::publishAcceleration()
 {
-    uint32_t level = 0;
     char path[256];
     int length = sizeof(path);
 
     accelerator_->setProperty(kIOAccelRevisionKey, kCurrentGraphicsInterfaceRevision, 32);
     accelerator_->registerService();
-    if (!PE_parse_boot_argn("macgl_accel", &level, sizeof(level)) || level == 0)
-        return;
     if (!accelerator_->getPath(path, &length, gIOServicePlane))
         return;
-    accelerator_->setProperty("AccelCaps", level >= 2 && gpu_->hasVirgl() ? 1ULL : 0ULL, 64);
+    accelerator_->setProperty("AccelCaps", gpu_->hasVirgl() ? 1ULL : 0ULL, 64);
     setProperty(kIOAccelTypesKey, path);
     setProperty(kIOAccelIndexKey, 0ULL, 32);
     setProperty(kIOAccelRevisionKey, kCurrentGraphicsInterfaceRevision, 32);
-    IOLog("MacVirtIOGPU: acceleration level %u published\n", level);
 }
 
 bool MacVirtIOGPU::clip(const Mode *m, int32_t x, int32_t y, int32_t width, int32_t height,
@@ -549,7 +541,6 @@ void MacVirtIOGPU::startAcceleratedUpdates()
     IOLockLock(lock_);
     updateClients_++;
     IOLockUnlock(lock_);
-    MACGL_DEBUG("WindowServer reports its writes: uploads go by rectangle");
 }
 
 void MacVirtIOGPU::stopAcceleratedUpdates()
@@ -1258,8 +1249,6 @@ IOReturn MacVirtIOGPU::setCursorImage(void *image)
     if (softwareCursor_ && !wasSoftware)
         scheduleRefresh();
     IOLockUnlock(lock_);
-    if (softwareCursor_ != wasSoftware)
-        MACGL_DEBUG("%s cursor", softwareCursor_ ? "software" : "hardware");
     if (!hardware) {
         /* Hide the host's cursor where it is, or it shows beside the software one: moving a relative pointer warps
          * the host's. */
@@ -1289,7 +1278,6 @@ IOReturn MacVirtIOGPU::setCursorState(SInt32 x, SInt32 y, bool visible)
     bool update = cursorDirty_ || visible != cursorVisible_;
     virtio_gpu_update_cursor cursor = { { update ? VIRTIO_GPU_CMD_UPDATE_CURSOR : VIRTIO_GPU_CMD_MOVE_CURSOR } };
 
-    MACGL_DEBUG("cursor %d,%d visible %d update %d", (int)x, (int)y, visible, update);
     if (update || visible) {
         /* The image's corner and the hotspot go apart, since QEMU adds them. A negative corner wraps and QEMU reads
          * it back as an int: clamping would move the hotspot. */

@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <stdlib.h>
 
 #include "engine.h"
@@ -164,13 +163,6 @@ CGLError gliChoosePixelFormat(GLIPixelFormat **out, const GLint *attribs)
     macgl_st_resolve_visual(&sizes);
     match = !r.unsupported && sizes.color_bits == requested_color_bits(&r) &&
             !(r.minimum_policy && exceeds(&r, &sizes));
-    if (macgl_debug) {
-        char text[256];
-        size_t used = 0;
-        for (const GLint *a = attribs; *a && used < sizeof(text) - 12; a++)
-            used += (size_t)snprintf(text + used, sizeof(text) - used, " %d", *a);
-        macgl_log("gliChoosePixelFormat:%s -> %s", text, match ? "match" : "no match");
-    }
     if (!match)
         return kCGLNoError;
 

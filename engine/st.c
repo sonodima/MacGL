@@ -129,8 +129,6 @@ static struct pipe_screen *create_virgl_screen(void)
     struct virgl_winsys *winsys;
     struct pipe_screen *screen;
 
-    if (getenv("MACGL_FORCE_SOFTPIPE"))
-        return NULL;
     winsys = macgl_virgl_winsys_create(macgl_connection());
     if (!winsys)
         return NULL;
@@ -196,7 +194,6 @@ static void device_init(void)
 
     memory = video_memory_mb();
     device.renderer = (struct macgl_renderer){
-        .name = device.screen->get_name(device.screen),
         .accelerated = accelerated,
         .video_memory_mb = memory,
         /* CGL turns this into bytes in a GLint without clamping it. */
@@ -205,8 +202,6 @@ static void device_init(void)
         .core_version = core_limit ? query_version(core_limit, true) : 0,
     };
     device.ready = true;
-    macgl_log("renderer %s, legacy GL %d, core GL %d", device.renderer.name,
-              device.renderer.legacy_version, device.renderer.core_version);
 }
 
 bool macgl_st_init(void)

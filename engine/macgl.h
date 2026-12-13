@@ -35,7 +35,6 @@ struct macgl_pbuffer {
 };
 
 struct macgl_renderer {
-    const char *name;
     bool accelerated;
     unsigned video_memory_mb;
     unsigned texture_memory_mb;
@@ -106,6 +105,5 @@ void macgl_surface_next_frame(void);
 uint32_t macgl_connection(void);
 
 void macgl_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
-extern bool macgl_debug;
 
 #endif

@@ -13,13 +13,12 @@ extern const unsigned macgl_dispatch_count;
 extern void *macgl_procs[];
 extern void *macgl_thunks[];
 
-unsigned macgl_dispatch_resolve(void *(*getproc)(const char *));
-const char *macgl_dispatch_gl_name(unsigned index);
+void macgl_dispatch_resolve(void *(*getproc)(const char *));
 void macgl_dispatch_install(GLIFunctionDispatch *disp, GLIFunctionDispatch *park, unsigned count);
 
 void macgl_bind_rend(GLIContext rend);
 void macgl_iosurface_refresh_bound(GLIContext rend);
-void *macgl_unimplemented_stub(unsigned index);
+long macgl_unimplemented(void);
 
 /* Every engine entry point holds its context: CGL calls in from any thread, but Mesa and the virgl context serve one
  * thread at a time. Recursive, because a context can be copied onto itself. */

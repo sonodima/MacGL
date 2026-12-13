@@ -325,7 +325,6 @@ IOReturn MacVirtIOGPUAccelerator::newUserClient(task_t task, void *securityID, U
 {
     IOUserClient *client;
 
-    MACGL_DEBUG("new user client type 0x%x", (unsigned)type);
     if (type == 0) {
         client = new MacVirtIOGPUSurface;
     } else if (type == MACGL_CLIENT_TYPE) {

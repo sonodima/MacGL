@@ -161,8 +161,6 @@ IOReturn MacVirtIOGPUSurface::externalMethod(uint32_t selector, IOExternalMethod
     ret = super::externalMethod(selector, args, const_cast<IOExternalMethodDispatch *>(&methods_[selector]), this,
                                 nullptr);
     IOLockUnlock(lock_);
-    MACGL_DEBUG("surface %u selector %u scalar0 0x%llx: 0x%x", id_, selector,
-                args->scalarInputCount ? args->scalarInput[0] : 0ULL, ret);
     return ret;
 }
 
@@ -685,9 +683,6 @@ IOReturn MacVirtIOGPUSurface::shape(IOOptionBits options, uint32_t framebuffer, 
         OSSafeReleaseNULL(resource_);
         screenFrame_ = false;
     }
-    MACGL_DEBUG("surface %u shape %d,%d %dx%d rects %u options 0x%x backing 0x%llx", id_, region->bounds.x,
-                region->bounds.y, region->bounds.w, region->bounds.h, (unsigned)region->num_rects, (unsigned)options,
-                (unsigned long long)backing);
     if (region->bounds.w <= 0 || region->bounds.h <= 0) {
         OSSafeReleaseNULL(region_);
         return kIOReturnSuccess;

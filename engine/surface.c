@@ -254,8 +254,6 @@ static CGLError upload_iosurface(struct macgl_context *ctx, IOSurfaceRef surface
 
     if (width <= 0 || height <= 0 || bpp <= 0 || plane >= (planes ? planes : 1) || rowbytes % (size_t)bpp ||
         (size_t)width * (size_t)bpp > rowbytes || (size_t)height > rows) {
-        macgl_log("IOSurface 0x%x: %dx%d, format 0x%x type 0x%x, plane %zu not covered", params[0], width, height,
-                  format, type, plane);
         return kCGLBadValue;
     }
     IOSurfaceLock(surface, kIOSurfaceLockReadOnly, seed);
