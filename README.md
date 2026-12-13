@@ -44,6 +44,8 @@ mise run sdk path/to/Xcode_4.2_4C199.dmg
 mise run build    # build/MacGL.pkg
 ```
 
+To publish a release, push the commit to release, then run `mise run release 0.2.0` _(needs [gh](https://cli.github.com))_. Other builds are version 0.0.0.
+
 ## Limitations
 
 Aux buffers (`kCGLPFAAuxBuffers`, `APPLE_aux_depth_stencil`) are not supported, since Mesa 21.3 no longer has them.

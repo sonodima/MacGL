@@ -1,9 +1,8 @@
-project('macgl-kext', 'c', 'cpp', meson_version : '>=1.0',
+project('macgl-kext', 'c', 'cpp', meson_version : '>=1.1',
         default_options : ['optimization=2', 'debug=false', 'warning_level=1'])
 
 sdk = meson.get_external_property('macgl_sdk')
-version = run_command('/usr/libexec/PlistBuddy', '-c', 'Print CFBundleVersion', files('Info.plist'),
-                      check : true).stdout().strip()
+version = get_option('version')
 
 add_project_arguments('-Wno-unused-parameter', language : ['c', 'cpp'])
 
@@ -15,6 +14,11 @@ executable('MacVirtIOGPUGA', 'ga/MacVirtIOGPUGA.c',
 if host_machine.cpu_family() != 'x86_64'
   subdir_done()
 endif
+
+foreach name, plist : {'MacVirtIOGPU' : 'Info.plist', 'MacVirtIOGPUGA' : 'ga/Info.plist',
+                      'MacVirtIOGPUIOSurface' : 'iosurface/Info.plist'}
+  configure_file(input : plist, output : name + '.plist', configuration : {'VERSION' : version})
+endforeach
 
 kernel_args = [
   '-mkernel', '-nostdinc', '-isystem', sdk / 'System/Library/Frameworks/Kernel.framework/Headers',

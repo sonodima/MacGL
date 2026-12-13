@@ -6,7 +6,7 @@ SRC=$ROOT/pkg
 BUILD=$ROOT/build
 OUT=$BUILD/pkg
 PRODUCT=$BUILD/MacGL.pkg
-VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$ROOT/kext/Info.plist")
+VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$BUILD/kext-x86_64/MacVirtIOGPU.plist")
 FRONTEND=src/gallium/frontends/macgl
 KEXT=$OUT/kext/MacVirtIOGPU.kext/Contents
 GA=$KEXT/PlugIns/MacVirtIOGPUGA.plugin/Contents
@@ -17,11 +17,11 @@ rm -rf "$OUT" "$PRODUCT"
 mkdir -p "$KEXT/MacOS" "$GA/MacOS" "$IOSURFACE/MacOS" "$OUT"/{engine,support,agent,packages,engine-scripts}
 chmod 755 "$OUT"/{kext,engine,support,agent}
 cp "$BUILD/kext-x86_64/MacVirtIOGPU" "$KEXT/MacOS/"
-cp "$ROOT/kext/Info.plist" "$KEXT/"
+cp "$BUILD/kext-x86_64/MacVirtIOGPU.plist" "$KEXT/Info.plist"
 xcrun lipo -create "$BUILD"/kext-{x86_64,i386}/MacVirtIOGPUGA -output "$GA/MacOS/MacVirtIOGPUGA"
-cp "$ROOT/kext/ga/Info.plist" "$GA/"
+cp "$BUILD/kext-x86_64/MacVirtIOGPUGA.plist" "$GA/Info.plist"
 cp "$BUILD/kext-x86_64/MacVirtIOGPUIOSurface" "$IOSURFACE/MacOS/"
-cp "$ROOT/kext/iosurface/Info.plist" "$IOSURFACE/"
+cp "$BUILD/kext-x86_64/MacVirtIOGPUIOSurface.plist" "$IOSURFACE/Info.plist"
 find "$OUT/kext" -type d -exec chmod 755 {} +
 find "$OUT/kext" -type f -exec chmod 644 {} +
 xcrun lipo -create "$BUILD"/mesa-{x86_64,i386}/$FRONTEND/GLEngine.bundle -output "$OUT/engine/GLEngine"

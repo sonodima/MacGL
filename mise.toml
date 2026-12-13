@@ -53,6 +53,7 @@ echo "$patches" > $src/.patched
 [tasks.build]
 description = "The installer for every release, build/MacGL.pkg"
 depends = ["setup", "mesa"]
+usage = 'arg "[version]" default="0.0.0"'
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
@@ -69,6 +70,7 @@ for arch in x86_64 i386; do
       meson setup $dir $src --cross-file $cross/$arch.ini --cross-file $cross/macos.ini --cross-file $cross/$part.ini
       touch $dir/.cross
     fi
+    [ $part = mesa ] || meson configure $dir -Dversion=${usage_version}
     meson compile -C $dir
   done
 done
@@ -76,14 +78,15 @@ pkg/build-pkg.sh
 """
 
 [tasks.release]
-description = "Build build/MacGL.pkg and publish it as the GitHub release of the kext version, at HEAD"
+description = "Build build/MacGL.pkg as the version given and publish it as that GitHub release"
+usage = 'arg "<version>"'
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
+version=${usage_version}
 [ -z "$(git status --porcelain)" ] || { echo "commit the changes first" >&2; exit 1; }
 git fetch -q origin main
 git merge-base --is-ancestor HEAD origin/main || { echo "push HEAD first" >&2; exit 1; }
-mise run -q build
-version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' kext/Info.plist)
+mise run -q build $version
 gh release create v$version build/MacGL.pkg --target $(git rev-parse HEAD) --title "MacGL $version" --generate-notes
 """

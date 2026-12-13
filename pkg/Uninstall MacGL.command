@@ -1,6 +1,8 @@
 #!/bin/sh
 set -e
-[ "$(id -u)" = 0 ] || exec sudo "$0"
+if [ "$(id -u)" != 0 ]; then
+    exec sudo "$0"
+fi
 
 RESOURCES=/System/Library/Frameworks/OpenGL.framework/Resources
 ENGINE=$RESOURCES/GLEngine.bundle
@@ -19,7 +21,7 @@ fi
 rm -rf /System/Library/Extensions/MacVirtIOGPU.kext /Library/LaunchAgents/org.macgl.display.plist \
     "/Library/Application Support/MacGL"
 for id in $(pkgutil --pkgs | grep '^org\.macgl\.pkg\.'); do
-    pkgutil --forget "$id"
+    pkgutil --forget "$id" >/dev/null
 done
 kextcache -update-volume /
 echo "MacGL is removed: restart to finish."
