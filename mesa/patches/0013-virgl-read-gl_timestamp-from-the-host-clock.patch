@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Sat, 28 Nov 2026 18:29:41 +0100
+Subject: [PATCH] virgl: read gl_timestamp from the host clock
+
+GL_TIMESTAMP queries come from the host GPU, so glGet of GL_TIMESTAMP
+has to use the same clock.
+---
+ src/gallium/drivers/virgl/virgl_context.c |  2 ++
+ src/gallium/drivers/virgl/virgl_context.h |  1 +
+ src/gallium/drivers/virgl/virgl_query.c   | 16 ++++++++++++++++
+ src/gallium/drivers/virgl/virgl_screen.c  |  8 --------
+ 4 files changed, 19 insertions(+), 8 deletions(-)
+
+diff --git a/src/gallium/drivers/virgl/virgl_context.c b/src/gallium/drivers/virgl/virgl_context.c
+index 2f9e7105b19..07adb0de628 100644
+--- a/src/gallium/drivers/virgl/virgl_context.c
++++ b/src/gallium/drivers/virgl/virgl_context.c
+@@ -1558,6 +1558,8 @@ virgl_context_destroy( struct pipe_context *ctx )
+    struct virgl_screen *rs = virgl_screen(ctx->screen);
+    enum pipe_shader_type shader_type;
+ 
++   if (vctx->timestamp_query)
++      ctx->destroy_query(ctx, vctx->timestamp_query);
+    vctx->framebuffer.zsbuf = NULL;
+    vctx->framebuffer.nr_cbufs = 0;
+    virgl_encoder_destroy_sub_ctx(vctx, vctx->hw_sub_ctx_id);
+diff --git a/src/gallium/drivers/virgl/virgl_context.h b/src/gallium/drivers/virgl/virgl_context.h
+index 8a74d083bbe..ec90fd5fe0c 100644
+--- a/src/gallium/drivers/virgl/virgl_context.h
++++ b/src/gallium/drivers/virgl/virgl_context.h
+@@ -106,6 +106,7 @@ struct virgl_context {
+    unsigned num_so_targets;
+ 
+    uint32_t num_draws, num_compute;
++   struct pipe_query *timestamp_query;
+ 
+    struct primconvert_context *primconvert;
+    uint32_t hw_sub_ctx_id;
+diff --git a/src/gallium/drivers/virgl/virgl_query.c b/src/gallium/drivers/virgl/virgl_query.c
+index 4d442b79a37..99d3378f3d7 100644
+--- a/src/gallium/drivers/virgl/virgl_query.c
++++ b/src/gallium/drivers/virgl/virgl_query.c
+@@ -229,6 +229,21 @@ static bool virgl_get_query_result(struct pipe_context *ctx,
+    return true;
+ }
+ 
++/* GL_TIMESTAMP must be on the clock of the host's timestamp queries, not the guest's. */
++static uint64_t
++virgl_get_timestamp(struct pipe_context *ctx)
++{
++   struct virgl_context *vctx = virgl_context(ctx);
++   union pipe_query_result result = { 0 };
++
++   if (!vctx->timestamp_query)
++      vctx->timestamp_query = virgl_create_query(ctx, PIPE_QUERY_TIMESTAMP, 0);
++   if (!vctx->timestamp_query || !virgl_end_query(ctx, vctx->timestamp_query))
++      return 0;
++   virgl_get_query_result(ctx, vctx->timestamp_query, true, &result);
++   return result.u64;
++}
++
+ static void
+ virgl_set_active_query_state(struct pipe_context *pipe, bool enable)
+ {
+@@ -260,4 +275,5 @@ void virgl_init_query_functions(struct virgl_context *vctx)
+    vctx->base.get_query_result = virgl_get_query_result;
+    vctx->base.set_active_query_state = virgl_set_active_query_state;
+    vctx->base.get_query_result_resource = virgl_get_query_result_resource;
++   vctx->base.get_timestamp = virgl_get_timestamp;
+ }
+diff --git a/src/gallium/drivers/virgl/virgl_screen.c b/src/gallium/drivers/virgl/virgl_screen.c
+index 46fd93fd544..d72b89e52ea 100644
+--- a/src/gallium/drivers/virgl/virgl_screen.c
++++ b/src/gallium/drivers/virgl/virgl_screen.c
+@@ -27,7 +27,6 @@
+ #include "util/u_video.h"
+ #include "util/u_math.h"
+ #include "util/u_inlines.h"
+-#include "util/os_time.h"
+ #include "util/xmlconfig.h"
+ #include "pipe/p_defines.h"
+ #include "pipe/p_screen.h"
+@@ -830,12 +829,6 @@ static int virgl_fence_get_fd(struct pipe_screen *screen,
+    return vws->fence_get_fd(vws, fence);
+ }
+ 
+-static uint64_t
+-virgl_get_timestamp(struct pipe_screen *_screen)
+-{
+-   return os_time_get_nano();
+-}
+-
+ static void
+ virgl_destroy_screen(struct pipe_screen *screen)
+ {
+@@ -997,7 +990,6 @@ virgl_create_screen(struct virgl_winsys *vws, const struct pipe_screen_config *c
+    screen->base.destroy = virgl_destroy_screen;
+    screen->base.context_create = virgl_context_create;
+    screen->base.flush_frontbuffer = virgl_flush_frontbuffer;
+-   screen->base.get_timestamp = virgl_get_timestamp;
+    screen->base.fence_reference = virgl_fence_reference;
+    //screen->base.fence_signalled = virgl_fence_signalled;
+    screen->base.fence_finish = virgl_fence_finish;

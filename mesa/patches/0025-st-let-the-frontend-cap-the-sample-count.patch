@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Fri, 11 Dec 2026 16:46:55 +0100
+Subject: [PATCH] st: let the frontend cap the sample count
+
+A frontend may hold the platform's own limit on samples, as it holds
+the GLSL version: Apple's renderers offer at most 8 samples while a
+host GPU may offer 16 or 32, so GL_MAX_SAMPLES and the sample limits
+derived from it follow the platform.
+---
+ src/gallium/include/frontend/api.h     |  1 +
+ src/mesa/state_tracker/st_extensions.c | 10 ++++++----
+ src/mesa/state_tracker/st_format.c     |  2 +-
+ 3 files changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/src/gallium/include/frontend/api.h b/src/gallium/include/frontend/api.h
+index c9cd5dcbadf..18b7de6dc11 100644
+--- a/src/gallium/include/frontend/api.h
++++ b/src/gallium/include/frontend/api.h
+@@ -221,6 +221,7 @@ struct st_config_options
+    bool force_glsl_extensions_warn;
+    unsigned force_glsl_version;
+    unsigned max_glsl_version;
++   unsigned max_samples;
+    bool allow_extra_pp_tokens;
+    bool allow_glsl_extension_directive_midshader;
+    bool allow_glsl_120_subset_in_110;
+diff --git a/src/mesa/state_tracker/st_extensions.c b/src/mesa/state_tracker/st_extensions.c
+index cb2974935f5..c5bb1d682a8 100644
+--- a/src/mesa/state_tracker/st_extensions.c
++++ b/src/mesa/state_tracker/st_extensions.c
+@@ -1363,14 +1363,16 @@ void st_init_extensions(struct pipe_screen *screen,
+          PIPE_FORMAT_NONE
+       };
+ 
++      const unsigned max_samples = options->max_samples ? options->max_samples : 16;
++
+       consts->MaxSamples =
+          get_max_samples_for_formats(screen, ARRAY_SIZE(color_formats),
+-                                     color_formats, 16,
++                                     color_formats, max_samples,
+                                      PIPE_BIND_RENDER_TARGET);
+ 
+       consts->MaxImageSamples =
+          get_max_samples_for_formats(screen, ARRAY_SIZE(color_formats),
+-                                     color_formats, 16,
++                                     color_formats, max_samples,
+                                      PIPE_BIND_SHADER_IMAGE);
+ 
+       consts->MaxColorTextureSamples =
+@@ -1391,7 +1393,7 @@ void st_init_extensions(struct pipe_screen *screen,
+       /* ARB_framebuffer_no_attachments, assume max no. of samples 32 */
+       consts->MaxFramebufferSamples =
+          get_max_samples_for_formats(screen, ARRAY_SIZE(void_formats),
+-                                     void_formats, 32,
++                                     void_formats, options->max_samples ? options->max_samples : 32,
+                                      PIPE_BIND_RENDER_TARGET);
+ 
+       if (extensions->AMD_framebuffer_multisample_advanced) {
+@@ -1400,7 +1402,7 @@ void st_init_extensions(struct pipe_screen *screen,
+          consts->MaxColorFramebufferSamples =
+             get_max_samples_for_formats_advanced(screen,
+                                                 ARRAY_SIZE(color_formats),
+-                                                color_formats, 16,
++                                                color_formats, max_samples,
+                                                 consts->MaxSamples,
+                                                 PIPE_BIND_RENDER_TARGET);
+ 
+diff --git a/src/mesa/state_tracker/st_format.c b/src/mesa/state_tracker/st_format.c
+index dbf308ab11f..692049c6d63 100644
+--- a/src/mesa/state_tracker/st_format.c
++++ b/src/mesa/state_tracker/st_format.c
+@@ -1421,7 +1421,7 @@ st_QuerySamplesForFormat(struct gl_context *ctx, GLenum target,
+    }
+ 
+    /* Set sample counts in descending order. */
+-   for (i = 16; i > 1; i--) {
++   for (i = st->options.max_samples ? st->options.max_samples : 16; i > 1; i--) {
+       format = st_choose_format(st, internalFormat, GL_NONE, GL_NONE,
+                                 PIPE_TEXTURE_2D, i, i, bind,
+                                 false, false);

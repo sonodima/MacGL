@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Tue, 8 Dec 2026 19:15:37 +0100
+Subject: [PATCH] st: mark float window visuals as float
+
+Without floatMode a float window buffer clamped clears, fragments and
+reads.
+---
+ src/mesa/state_tracker/st_manager.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/mesa/state_tracker/st_manager.c b/src/mesa/state_tracker/st_manager.c
+index fcfa142b660..cd582f0dcd5 100644
+--- a/src/mesa/state_tracker/st_manager.c
++++ b/src/mesa/state_tracker/st_manager.c
+@@ -407,6 +407,7 @@ st_visual_to_context_mode(const struct st_visual *visual,
+       mode->rgbBits = mode->redBits +
+          mode->greenBits + mode->blueBits + mode->alphaBits;
+       mode->sRGBCapable = util_format_is_srgb(visual->color_format);
++      mode->floatMode = util_format_is_float(visual->color_format);
+    }
+ 
+    if (visual->depth_stencil_format != PIPE_FORMAT_NONE) {

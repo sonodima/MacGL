@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Sun, 29 Nov 2026 16:44:02 +0100
+Subject: [PATCH] virgl: flush at a referenced memory limit
+
+A command buffer keeps every resource it names alive until it is
+submitted. Bound that memory as r600 and i965 do.
+---
+ src/gallium/drivers/virgl/virgl_context.c | 4 ++++
+ src/gallium/drivers/virgl/virgl_winsys.h  | 3 +++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/src/gallium/drivers/virgl/virgl_context.c b/src/gallium/drivers/virgl/virgl_context.c
+index 07adb0de628..cd2de3eb753 100644
+--- a/src/gallium/drivers/virgl/virgl_context.c
++++ b/src/gallium/drivers/virgl/virgl_context.c
+@@ -1002,6 +1002,10 @@ static void virgl_draw_vbo(struct pipe_context *ctx,
+            }
+    }
+ 
++   /* Before the re-emit check, so the draw's bindings go into the next buffer. */
++   if (vctx->cbuf->referenced_bytes > rs->vws->max_referenced_bytes)
++      virgl_flush_eq(vctx, vctx, NULL);
++
+    if (!vctx->num_draws)
+       virgl_reemit_draw_resources(vctx);
+    vctx->num_draws++;
+diff --git a/src/gallium/drivers/virgl/virgl_winsys.h b/src/gallium/drivers/virgl/virgl_winsys.h
+index 0754e0d608e..696f6cec5a5 100644
+--- a/src/gallium/drivers/virgl/virgl_winsys.h
++++ b/src/gallium/drivers/virgl/virgl_winsys.h
+@@ -42,6 +42,7 @@ struct virgl_drm_caps {
+ struct virgl_cmd_buf {
+    unsigned cdw;
+    uint32_t *buf;
++   uint64_t referenced_bytes;
+ };
+ 
+ struct virgl_winsys {
+@@ -49,6 +50,8 @@ struct virgl_winsys {
+    int supports_fences; /* In/Out fences are supported */
+    int supports_encoded_transfers; /* Encoded transfers are supported */
+    int supports_coherent;          /* Coherent memory is supported */
++   /* A winsys that does not count referenced_bytes leaves both at 0. */
++   uint64_t max_referenced_bytes;
+ 
+    void (*destroy)(struct virgl_winsys *vws);
+ 

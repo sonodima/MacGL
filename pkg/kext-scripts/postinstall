@@ -1,0 +1,7 @@
+#!/bin/sh
+# IOSurface.kext's compatible version differs between releases, and the plugin must declare the installed one.
+EXTENSIONS="$3/System/Library/Extensions"
+VERSION=$(/usr/libexec/PlistBuddy -c 'Print OSBundleCompatibleVersion' "$EXTENSIONS/IOSurface.kext/Contents/Info.plist") || exit 0
+/usr/libexec/PlistBuddy -c "Set :OSBundleLibraries:com.apple.iokit.IOSurface $VERSION" \
+    "$EXTENSIONS/MacVirtIOGPU.kext/Contents/PlugIns/MacVirtIOGPUIOSurface.kext/Contents/Info.plist"
+exit 0

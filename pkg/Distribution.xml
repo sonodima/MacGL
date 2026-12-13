@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No hostArchitectures: productbuild would write x86_64,arm64, and 10.6 reports i386. -->
+<installer-gui-script minSpecVersion="1">
+    <title>MacGL</title>
+    <background file="background.png" alignment="bottomleft" scaling="none"/>
+    <options customize="never"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="10.6" before="10.14"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="macgl"/>
+    </choices-outline>
+    <choice id="macgl" title="MacGL">
+        <pkg-ref id="org.macgl.pkg.kext"/>
+        <pkg-ref id="org.macgl.pkg.engine"/>
+        <pkg-ref id="org.macgl.pkg.support"/>
+        <pkg-ref id="org.macgl.pkg.agent"/>
+    </choice>
+    <pkg-ref id="org.macgl.pkg.kext" onConclusion="RequireRestart">kext.pkg</pkg-ref>
+    <pkg-ref id="org.macgl.pkg.engine">engine.pkg</pkg-ref>
+    <pkg-ref id="org.macgl.pkg.support">support.pkg</pkg-ref>
+    <pkg-ref id="org.macgl.pkg.agent">agent.pkg</pkg-ref>
+</installer-gui-script>

@@ -1,0 +1,234 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Tue, 1 Dec 2026 15:37:16 +0100
+Subject: [PATCH] vbo: convert primitives the driver lacks in display lists
+
+Backport of upstream 32c0c5fc, 2a4c56e4 and d4a6c977, with the
+primitive trimmed as u_primconvert does at draw time.
+---
+ src/mesa/main/context.c             |  3 ++
+ src/mesa/main/mtypes.h              |  5 ++
+ src/mesa/state_tracker/st_context.c |  4 ++
+ src/mesa/vbo/vbo_save_api.c         | 76 +++++++++++++++++++++++------
+ 4 files changed, 72 insertions(+), 16 deletions(-)
+
+diff --git a/src/mesa/main/context.c b/src/mesa/main/context.c
+index 51f4c8bc865..b9a70d660c6 100644
+--- a/src/mesa/main/context.c
++++ b/src/mesa/main/context.c
+@@ -1129,6 +1129,9 @@ _mesa_initialize_context(struct gl_context *ctx,
+          return GL_FALSE;
+    }
+ 
++   /* all supported by default */
++   ctx->Const.DriverSupportedPrimMask = 0xffffffff;
++
+    _mesa_reference_shared_state(ctx, &ctx->Shared, shared);
+ 
+    if (!init_attrib_groups( ctx ))
+diff --git a/src/mesa/main/mtypes.h b/src/mesa/main/mtypes.h
+index dc38b19856c..679b568e94a 100644
+--- a/src/mesa/main/mtypes.h
++++ b/src/mesa/main/mtypes.h
+@@ -3788,6 +3788,11 @@ struct gl_program_constants
+  */
+ struct gl_constants
+ {
++   /**
++    * Bitmask of valid primitive types supported by the driver,
++    */
++   GLbitfield DriverSupportedPrimMask;
++
+    GLuint MaxTextureMbytes;      /**< Max memory per image, in MB */
+    GLuint MaxTextureSize;        /**< Max 1D/2D texture size, in pixels*/
+    GLuint Max3DTextureLevels;    /**< Max mipmap levels for 3D textures */
+diff --git a/src/mesa/state_tracker/st_context.c b/src/mesa/state_tracker/st_context.c
+index 3126107b5cc..0ca04f3cd05 100644
+--- a/src/mesa/state_tracker/st_context.c
++++ b/src/mesa/state_tracker/st_context.c
+@@ -898,6 +898,10 @@ st_create_context_priv(struct gl_context *ctx, struct pipe_context *pipe,
+    list_inithead(&st->zombie_shaders.list.node);
+    simple_mtx_init(&st->zombie_shaders.mutex, mtx_plain);
+ 
++   ctx->Const.DriverSupportedPrimMask = screen->get_param(screen, PIPE_CAP_SUPPORTED_PRIM_MODES) |
++                                        /* patches is always supported */
++                                        BITFIELD_BIT(PIPE_PRIM_PATCHES);
++
+    return st;
+ }
+ 
+diff --git a/src/mesa/vbo/vbo_save_api.c b/src/mesa/vbo/vbo_save_api.c
+index 9bfbf528151..57c2a9de2b3 100644
+--- a/src/mesa/vbo/vbo_save_api.c
++++ b/src/mesa/vbo/vbo_save_api.c
+@@ -118,6 +118,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
+ #include "util/u_memory.h"
+ #include "util/hash_table.h"
+ #include "util/u_prim.h"
++#include "indices/u_indices.h"
+ 
+ #include "gallium/include/pipe/p_state.h"
+ 
+@@ -607,8 +608,11 @@ compile_vertex_list(struct gl_context *ctx)
+    node->cold->min_index = node->cold->prims[0].start;
+    node->cold->max_index = end - 1;
+ 
+-   int max_index_count = total_vert_count * 2;
++   /* converting primitive types may result in many more indices */
++   bool all_prims_supported = (ctx->Const.DriverSupportedPrimMask & BITFIELD_MASK(PIPE_PRIM_MAX)) == BITFIELD_MASK(PIPE_PRIM_MAX);
++   int max_index_count = total_vert_count * (all_prims_supported ? 2 : 3);
+    uint32_t* indices = (uint32_t*) malloc(max_index_count * sizeof(uint32_t));
++   void *tmp_indices = all_prims_supported ? NULL : malloc(max_index_count * sizeof(uint32_t));
+    struct _mesa_prim *merged_prims = NULL;
+ 
+    int idx = 0;
+@@ -630,6 +634,11 @@ compile_vertex_list(struct gl_context *ctx)
+    for (unsigned i = 0; i < node->cold->prim_count; i++) {
+       assert(original_prims[i].basevertex == 0);
+       GLubyte mode = original_prims[i].mode;
++      bool converted_prim = false;
++      unsigned index_size;
++      bool outputting_quads = !!(ctx->Const.DriverSupportedPrimMask &
++                                 (BITFIELD_MASK(PIPE_PRIM_QUADS) | BITFIELD_MASK(PIPE_PRIM_QUAD_STRIP)));
++      unsigned verts_per_primitive = outputting_quads ? 4 : 3;
+ 
+       int vertex_count = original_prims[i].count;
+       if (!vertex_count) {
+@@ -637,15 +646,35 @@ compile_vertex_list(struct gl_context *ctx)
+       }
+ 
+       /* Increase indices storage if the original estimation was too small. */
+-      if (idx + 3 * vertex_count > max_index_count) {
+-         max_index_count = max_index_count + 3 * vertex_count;
++      if (idx + verts_per_primitive * vertex_count > max_index_count) {
++         max_index_count = max_index_count + verts_per_primitive * vertex_count;
+          indices = (uint32_t*) realloc(indices, max_index_count * sizeof(uint32_t));
++         tmp_indices = all_prims_supported ? NULL : realloc(tmp_indices, max_index_count * sizeof(uint32_t));
+       }
+ 
+       /* Line strips may get converted to lines */
+       if (mode == GL_LINE_STRIP)
+          mode = GL_LINES;
+ 
++      if (!(ctx->Const.DriverSupportedPrimMask & BITFIELD_BIT(mode))) {
++         unsigned count = vertex_count, new_count;
++         u_generate_func trans_func;
++         enum pipe_prim_type pmode = (enum pipe_prim_type)mode;
++         /* The generator's count wraps for an incomplete strip, and a partial last quad names a vertex past the end. */
++         if (!u_trim_pipe_prim(pmode, &count))
++            continue;
++         u_index_generator(ctx->Const.DriverSupportedPrimMask,
++                           pmode, original_prims[i].start, count,
++                           PV_LAST, PV_LAST,
++                           &pmode, &index_size, &new_count,
++                           &trans_func);
++         if (new_count > 0)
++            trans_func(original_prims[i].start, new_count, tmp_indices);
++         vertex_count = new_count;
++         mode = (GLubyte)pmode;
++         converted_prim = true;
++      }
++
+       /* If 2 consecutive prims use the same mode => merge them. */
+       bool merge_prims = last_valid_prim >= 0 &&
+                          mode == merged_prims[last_valid_prim].mode &&
+@@ -653,6 +682,8 @@ compile_vertex_list(struct gl_context *ctx)
+                          mode != GL_QUAD_STRIP && mode != GL_POLYGON &&
+                          mode != GL_PATCHES;
+ 
++/* index generation uses uint16_t if the index count is small enough */
++#define CAST_INDEX(BASE, SIZE, IDX) ((SIZE == 2 ? (uint32_t)(((uint16_t*)BASE)[IDX]) : ((uint32_t*)BASE)[IDX]))
+       /* To be able to merge consecutive triangle strips we need to insert
+        * a degenerate triangle.
+        */
+@@ -663,14 +694,16 @@ compile_vertex_list(struct gl_context *ctx)
+          unsigned tri_count = merged_prims[last_valid_prim].count - 2;
+ 
+          indices[idx] = indices[idx - 1];
+-         indices[idx + 1] = add_vertex(save, vertex_to_index, original_prims[i].start,
++         indices[idx + 1] = add_vertex(save, vertex_to_index,
++                                       converted_prim ? CAST_INDEX(tmp_indices, index_size, 0) : original_prims[i].start,
+                                        temp_vertices_buffer, &max_index);
+          idx += 2;
+          merged_prims[last_valid_prim].count += 2;
+ 
+          if (tri_count % 2) {
+             /* Add another index to preserve winding order */
+-            indices[idx++] = add_vertex(save, vertex_to_index, original_prims[i].start,
++            indices[idx++] = add_vertex(save, vertex_to_index,
++                                        converted_prim ? CAST_INDEX(tmp_indices, index_size, 0) : original_prims[i].start,
+                                         temp_vertices_buffer, &max_index);
+             merged_prims[last_valid_prim].count++;
+          }
+@@ -688,32 +721,41 @@ compile_vertex_list(struct gl_context *ctx)
+             (original_prims[i + 1].mode == GL_LINE_STRIP ||
+              original_prims[i + 1].mode == GL_LINES)))) {
+          for (unsigned j = 0; j < vertex_count; j++) {
+-            indices[idx++] = add_vertex(save, vertex_to_index, original_prims[i].start + j,
++            indices[idx++] = add_vertex(save, vertex_to_index,
++                                        converted_prim ? CAST_INDEX(tmp_indices, index_size, j) : original_prims[i].start + j,
+                                         temp_vertices_buffer, &max_index);
+             /* Repeat all but the first/last indices. */
+             if (j && j != vertex_count - 1) {
+-               indices[idx++] = add_vertex(save, vertex_to_index, original_prims[i].start + j,
++               indices[idx++] = add_vertex(save, vertex_to_index,
++                                           converted_prim ? CAST_INDEX(tmp_indices, index_size, j) : original_prims[i].start + j,
+                                            temp_vertices_buffer, &max_index);
+             }
+          }
+       } else {
+          /* We didn't convert to LINES, so restore the original mode */
+-         mode = original_prims[i].mode;
++         if (!converted_prim)
++            mode = original_prims[i].mode;
+ 
+          for (unsigned j = 0; j < vertex_count; j++) {
+-            indices[idx++] = add_vertex(save, vertex_to_index, original_prims[i].start + j,
++            indices[idx++] = add_vertex(save, vertex_to_index,
++                                        converted_prim ? CAST_INDEX(tmp_indices, index_size, j) : original_prims[i].start + j,
+                                         temp_vertices_buffer, &max_index);
+          }
+       }
+ 
+       /* Duplicate the last vertex for incomplete primitives */
+-      unsigned min_vert = u_prim_vertex_count(mode)->min;
+-      for (unsigned j = vertex_count; j < min_vert; j++) {
+-         indices[idx++] = add_vertex(save, vertex_to_index,
+-                                     original_prims[i].start + vertex_count - 1,
+-                                     temp_vertices_buffer, &max_index);
++      if (vertex_count > 0) {
++         unsigned min_vert = u_prim_vertex_count(mode)->min;
++         for (unsigned j = vertex_count; j < min_vert; j++) {
++            indices[idx++] = add_vertex(save, vertex_to_index,
++                                       converted_prim ? CAST_INDEX(tmp_indices, index_size, vertex_count - 1) :
++                                                         original_prims[i].start + vertex_count - 1,
++                                       temp_vertices_buffer, &max_index);
++         }
+       }
+ 
++#undef CAST_INDEX
++
+       if (merge_prims) {
+          /* Update vertex count. */
+          merged_prims[last_valid_prim].count += idx - start;
+@@ -727,9 +769,10 @@ compile_vertex_list(struct gl_context *ctx)
+          merged_prims[last_valid_prim].count = idx - start;
+       }
+       merged_prims[last_valid_prim].mode = mode;
+-   }
+ 
+-   assert(idx > 0 && idx <= max_index_count);
++      /* converted prims will filter incomplete primitives and may have no indices */
++      assert((idx > 0 || converted_prim) && idx <= max_index_count);
++   }
+ 
+    unsigned merged_prim_count = last_valid_prim + 1;
+    node->cold->ib.ptr = NULL;
+@@ -886,6 +929,7 @@ compile_vertex_list(struct gl_context *ctx)
+    }
+ 
+    free(indices);
++   free(tmp_indices);
+    free(merged_prims);
+ 
+ end:

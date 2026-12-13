@@ -1,0 +1,145 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Wed, 25 Nov 2026 18:22:52 +0100
+Subject: [PATCH] mesa: hide extensions the platform does not announce
+
+Lets the frontend leave extensions out of the extension string and the
+GLSL directives, and turns their flags off in legacy contexts.
+---
+ src/compiler/glsl/glsl_parser_extras.cpp |  3 ++-
+ src/gallium/include/frontend/api.h       |  2 ++
+ src/mesa/main/extensions.c               | 32 +++++++++++++++++++++++-
+ src/mesa/main/extensions.h               |  2 ++
+ src/mesa/main/mtypes.h                   |  1 +
+ src/mesa/state_tracker/st_context.c      |  2 ++
+ 6 files changed, 40 insertions(+), 2 deletions(-)
+
+diff --git a/src/compiler/glsl/glsl_parser_extras.cpp b/src/compiler/glsl/glsl_parser_extras.cpp
+index 35dd433bc89..3528367fa86 100644
+--- a/src/compiler/glsl/glsl_parser_extras.cpp
++++ b/src/compiler/glsl/glsl_parser_extras.cpp
+@@ -629,7 +629,8 @@ static UNUSED bool \
+ has_##name_str(const struct gl_context *ctx, gl_api api, uint8_t version) \
+ { \
+    return ctx->Extensions.driver_cap && (version >= \
+-          _mesa_extension_table[MESA_EXTENSION_##name_str].version[api]); \
++          _mesa_extension_table[MESA_EXTENSION_##name_str].version[api]) && \
++          !(ctx->HiddenExtensions && ctx->HiddenExtensions[MESA_EXTENSION_##name_str]); \
+ }
+ #include "main/extensions_table.h"
+ #undef EXT
+diff --git a/src/gallium/include/frontend/api.h b/src/gallium/include/frontend/api.h
+index 4b463918970..df3826b024c 100644
+--- a/src/gallium/include/frontend/api.h
++++ b/src/gallium/include/frontend/api.h
+@@ -243,6 +243,8 @@ struct st_config_options
+    char *force_gl_vendor;
+    char *force_gl_renderer;
+    unsigned char config_options_sha1[20];
++   /* Indexed by MESA_EXTENSION_*. */
++   const bool *hidden_extensions;
+ };
+ 
+ /**
+diff --git a/src/mesa/main/extensions.c b/src/mesa/main/extensions.c
+index 99a17279073..2b9a18019fc 100644
+--- a/src/mesa/main/extensions.c
++++ b/src/mesa/main/extensions.c
+@@ -37,6 +37,7 @@
+ #include "extensions.h"
+ #include "macros.h"
+ #include "mtypes.h"
++#include "version.h"
+ 
+ struct gl_extensions _mesa_extension_override_enables;
+ struct gl_extensions _mesa_extension_override_disables;
+@@ -114,6 +115,34 @@ _mesa_override_extensions(struct gl_context *ctx)
+ }
+ 
+ 
++void
++_mesa_hide_extensions(struct gl_context *ctx)
++{
++   GLboolean *base = (GLboolean *) &ctx->Extensions;
++   const GLuint version = _mesa_get_version(&ctx->Extensions, &ctx->Const, ctx->API);
++   unsigned i, j;
++
++   if (!ctx->HiddenExtensions || ctx->API == API_OPENGL_CORE)
++      return;
++   for (i = 0; i < MESA_EXTENSION_COUNT; ++i) {
++      const size_t offset = _mesa_extension_table[i].offset;
++      bool shared = false;
++
++      if (!ctx->HiddenExtensions[i] || !base[offset] || offset == o(dummy_true) ||
++          _mesa_extension_table[i].version[ctx->API] > version)
++         continue;
++      for (j = 0; j < MESA_EXTENSION_COUNT && !shared; ++j)
++         shared = !ctx->HiddenExtensions[j] && _mesa_extension_table[j].offset == offset &&
++                  _mesa_extension_table[j].version[ctx->API] <= version;
++      if (shared)
++         continue;
++      base[offset] = GL_FALSE;
++      if (_mesa_get_version(&ctx->Extensions, &ctx->Const, ctx->API) != version)
++         base[offset] = GL_TRUE;
++   }
++}
++
++
+ /**
+  * Enable all extensions suitable for a software-only renderer.
+  * This is a convenience function used by the mesa/swrast drivers.
+@@ -346,7 +375,8 @@ _mesa_extension_supported(const struct gl_context *ctx, extension_index i)
+    const bool *base = (bool *) &ctx->Extensions;
+    const struct mesa_extension *ext = _mesa_extension_table + i;
+ 
+-   return (ctx->Version >= ext->version[ctx->API]) && base[ext->offset];
++   return (ctx->Version >= ext->version[ctx->API]) && base[ext->offset] &&
++          !(ctx->HiddenExtensions && ctx->HiddenExtensions[i]);
+ }
+ 
+ /**
+diff --git a/src/mesa/main/extensions.h b/src/mesa/main/extensions.h
+index 303929baabc..a7fbea6728c 100644
+--- a/src/mesa/main/extensions.h
++++ b/src/mesa/main/extensions.h
+@@ -55,6 +55,8 @@ extern GLubyte *_mesa_make_extension_string(struct gl_context *ctx);
+ 
+ extern void _mesa_override_extensions(struct gl_context *ctx);
+ 
++extern void _mesa_hide_extensions(struct gl_context *ctx);
++
+ extern GLuint
+ _mesa_get_extension_count(struct gl_context *ctx);
+ 
+diff --git a/src/mesa/main/mtypes.h b/src/mesa/main/mtypes.h
+index 80715358947..b59d0738e6f 100644
+--- a/src/mesa/main/mtypes.h
++++ b/src/mesa/main/mtypes.h
+@@ -5288,6 +5288,7 @@ struct gl_context
+ 
+    /** Extension information */
+    struct gl_extensions Extensions;
++   const bool *HiddenExtensions;
+ 
+    /** GL version integer, for example 31 for GL 3.1, or 20 for GLES 2.0. */
+    GLuint Version;
+diff --git a/src/mesa/state_tracker/st_context.c b/src/mesa/state_tracker/st_context.c
+index 322a1ae1620..3126107b5cc 100644
+--- a/src/mesa/state_tracker/st_context.c
++++ b/src/mesa/state_tracker/st_context.c
+@@ -745,6 +745,7 @@ st_create_context_priv(struct gl_context *ctx, struct pipe_context *pipe,
+    st_init_limits(screen, &ctx->Const, &ctx->Extensions);
+    st_init_extensions(screen, &ctx->Const,
+                       &ctx->Extensions, &st->options, ctx->API);
++   ctx->HiddenExtensions = st->options.hidden_extensions;
+ 
+    if (st_have_perfmon(st)) {
+       ctx->Extensions.AMD_performance_monitor = GL_TRUE;
+@@ -868,6 +869,7 @@ st_create_context_priv(struct gl_context *ctx, struct pipe_context *pipe,
+    if (ctx->Const.ForceGLNamesReuse)
+       _mesa_HashEnableNameReuse(ctx->Query.QueryObjects);
+ 
++   _mesa_hide_extensions(ctx);
+    _mesa_override_extensions(ctx);
+    _mesa_compute_version(ctx);
+ 

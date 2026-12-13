@@ -1,0 +1,107 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Sat, 21 Nov 2026 10:14:17 +0100
+Subject: [PATCH] build: build on old darwin hosts
+
+Checks mako without distutils, leaves out ELF TLS on Darwin, probes
+clock_gettime with its header and builds the virgl disk cache without
+a build id, so the tree configures and links for Mac OS X 10.6.
+---
+ meson.build                              | 7 +++----
+ src/gallium/drivers/virgl/virgl_screen.c | 2 ++
+ src/util/u_qsort.cpp                     | 3 +++
+ src/util/xmlconfig.h                     | 2 ++
+ 4 files changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index 07c77e17a65..cf9f10c5a63 100644
+--- a/meson.build
++++ b/meson.build
+@@ -510,7 +510,7 @@ endif
+ 
+ # Android uses emutls for versions <= P/28. For USE_ELF_TLS we need ELF TLS.
+ use_elf_tls = false
+-if (not ['freebsd', 'openbsd', 'haiku'].contains(host_machine.system()) and
++if (not ['freebsd', 'openbsd', 'haiku', 'darwin'].contains(host_machine.system()) and
+     (not with_platform_android or get_option('platform-sdk-version') >= 29) and
+     (not with_platform_windows or not with_shared_glapi))
+   pre_args += '-DUSE_ELF_TLS'
+@@ -1008,9 +1008,8 @@ prog_python = import('python').find_installation('python3')
+ has_mako = run_command(
+   prog_python, '-c',
+   '''
+-from distutils.version import StrictVersion
+ import mako
+-assert StrictVersion(mako.__version__) > StrictVersion("0.8.0")
++assert tuple(int(x) for x in mako.__version__.split('.')[:2]) > (0, 8)
+   ''')
+ if has_mako.returncode() != 0
+   error('Python (3.x) mako module >= 0.8.0 required to build mesa.')
+@@ -1510,7 +1509,7 @@ elif with_dri_i965 and with_shader_cache
+ endif
+ 
+ # Determine whether or not the rt library is needed for time functions
+-if host_machine.system() == 'windows' or cc.has_function('clock_gettime')
++if host_machine.system() == 'windows' or cc.has_function('clock_gettime', prefix : '#include <time.h>')
+   dep_clock = null_dep
+ else
+   dep_clock = cc.find_library('rt')
+diff --git a/src/gallium/drivers/virgl/virgl_screen.c b/src/gallium/drivers/virgl/virgl_screen.c
+index a832f98461d..27bd89af5ed 100644
+--- a/src/gallium/drivers/virgl/virgl_screen.c
++++ b/src/gallium/drivers/virgl/virgl_screen.c
+@@ -909,6 +909,7 @@ static struct disk_cache *virgl_get_disk_shader_cache (struct pipe_screen *pscre
+ 
+ static void virgl_disk_cache_create(struct virgl_screen *screen)
+ {
++#ifdef HAVE_DL_ITERATE_PHDR
+    const struct build_id_note *note =
+       build_id_find_nhdr_for_addr(virgl_disk_cache_create);
+    unsigned build_id_len = build_id_length(note);
+@@ -930,6 +931,7 @@ static void virgl_disk_cache_create(struct virgl_screen *screen)
+    _mesa_sha1_format(timestamp, sha1);
+ 
+    screen->disk_cache = disk_cache_create("virgl", timestamp, 0);
++#endif
+ }
+ 
+ static void
+diff --git a/src/util/u_qsort.cpp b/src/util/u_qsort.cpp
+index 1eb332335af..f4653e3b89e 100644
+--- a/src/util/u_qsort.cpp
++++ b/src/util/u_qsort.cpp
+@@ -22,6 +22,8 @@
+  */
+ 
+ #include "u_qsort.h"
++
++#ifndef HAVE_QSORT_R
+ #include <thread>
+ 
+ thread_local int (*tl_qsort_r_compar)(const void *, const void *, void *);
+@@ -42,6 +44,7 @@ util_tls_qsort_r(void *base, size_t nmemb, size_t size,
+    tl_qsort_r_arg = arg;
+    return qsort(base, nmemb, size, qsort_r_compar);
+ }
++#endif
+ 
+ int
+ util_qsort_adapter(void *ctx, const void *elem1, const void *elem2)
+diff --git a/src/util/xmlconfig.h b/src/util/xmlconfig.h
+index 302775aecf8..fbdfeeb88dc 100644
+--- a/src/util/xmlconfig.h
++++ b/src/util/xmlconfig.h
+@@ -39,11 +39,13 @@
+ extern "C" {
+ #endif
+ 
++#ifndef WITH_XMLCONFIG
+ #if defined(ANDROID) || defined(_WIN32)
+ #define WITH_XMLCONFIG 0
+ #else
+ #define WITH_XMLCONFIG 1
+ #endif
++#endif
+ 
+ #define STRING_CONF_MAXLEN 1024
+ 

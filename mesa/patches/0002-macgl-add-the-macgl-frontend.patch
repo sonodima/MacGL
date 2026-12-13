@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Sat, 21 Nov 2026 16:42:24 +0100
+Subject: [PATCH] macgl: add the macgl frontend
+
+Adds the macgl option and the src/gallium/frontends/macgl directory,
+which links to macgl's engine. With it virgl builds without the
+DRM and vtest winsys, and xmlconfig is left out.
+---
+ meson.build                           | 3 +++
+ meson_options.txt                     | 6 ++++++
+ src/gallium/drivers/virgl/meson.build | 2 +-
+ src/gallium/frontends/macgl           | 1 +
+ src/gallium/meson.build               | 9 +++++++--
+ 5 files changed, 18 insertions(+), 3 deletions(-)
+ create mode 120000 src/gallium/frontends/macgl
+
+diff --git a/meson.build b/meson.build
+index cf9f10c5a63..58cfa20ed9f 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1003,6 +1003,9 @@ endif
+ if with_platform_haiku
+   pre_args += '-DHAVE_HAIKU_PLATFORM'
+ endif
++if get_option('macgl')
++  pre_args += '-DWITH_XMLCONFIG=0'
++endif
+ 
+ prog_python = import('python').find_installation('python3')
+ has_mako = run_command(
+diff --git a/meson_options.txt b/meson_options.txt
+index 6889646594f..4450c60a53b 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -539,3 +539,9 @@ option(
+   value : false,
+   description : 'Configure LTS build to coexist with Mesa >= 22.0'
+ )
++option(
++  'macgl',
++  type : 'boolean',
++  value : false,
++  description : 'build the macgl GLEngine replacement (Mac OS X OpenGL.framework/Resources/GLEngine.bundle)'
++)
+diff --git a/src/gallium/drivers/virgl/meson.build b/src/gallium/drivers/virgl/meson.build
+index b3adb120719..cac6d0cf854 100644
+--- a/src/gallium/drivers/virgl/meson.build
++++ b/src/gallium/drivers/virgl/meson.build
+@@ -42,7 +42,7 @@ libvirgl = static_library(
+ 
+ driver_virgl = declare_dependency(
+   compile_args : '-DGALLIUM_VIRGL',
+-  link_with : [libvirgl, libvirgldrm, libvirglvtest],
++  link_with : get_option('macgl') ? [libvirgl] : [libvirgl, libvirgldrm, libvirglvtest],
+ )
+ 
+ if with_tests
+diff --git a/src/gallium/frontends/macgl b/src/gallium/frontends/macgl
+new file mode 120000
+index 00000000000..72786f96f71
+--- /dev/null
++++ b/src/gallium/frontends/macgl
+@@ -0,0 +1 @@
++../../../../../engine
+\ No newline at end of file
+diff --git a/src/gallium/meson.build b/src/gallium/meson.build
+index 0df0e886ce8..bcc4ef81e2b 100644
+--- a/src/gallium/meson.build
++++ b/src/gallium/meson.build
+@@ -157,8 +157,10 @@ else
+ endif
+ if with_gallium_virgl
+   subdir('winsys/virgl/common')
+-  subdir('winsys/virgl/drm')
+-  subdir('winsys/virgl/vtest')
++  if not get_option('macgl')
++    subdir('winsys/virgl/drm')
++    subdir('winsys/virgl/vtest')
++  endif
+   subdir('drivers/virgl')
+ else
+   driver_virgl = declare_dependency()
+@@ -243,6 +245,9 @@ if with_platform_windows
+   subdir('targets/wgl')
+   subdir('targets/libgl-gdi')
+ endif
++if get_option('macgl')
++  subdir('frontends/macgl')
++endif
+ if with_tests
+   subdir('targets/graw-null')
+   if with_platform_windows

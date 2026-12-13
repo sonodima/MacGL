@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Sat, 12 Dec 2026 23:40:49 +0100
+Subject: [PATCH] mesa: keep spot lights from turning NaN at 90 degrees
+
+The fixed-function vertex program multiplied the spot factor by the
+cone test. A vertex exactly 90 degrees from the spot direction, with
+spot exponent 0, makes the factor POW(0, 0), which GLSL leaves
+undefined and most GPUs return as NaN; NaN times 0 stays NaN and the
+whole lighting sum went black (piglit gl-1.0-spot-light on virgl).
+Select the factor with CMP instead of multiplying.
+---
+ src/mesa/main/ffvertex_prog.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/mesa/main/ffvertex_prog.c b/src/mesa/main/ffvertex_prog.c
+index 246528f..ab9fd4f 100644
+--- a/src/mesa/main/ffvertex_prog.c
++++ b/src/mesa/main/ffvertex_prog.c
+@@ -953,10 +953,13 @@ static struct ureg calculate_light_attenuation( struct tnl_program *p,
+       att = get_temp(p);
+ 
+       emit_op2(p, OPCODE_DP3, spot, 0, negate(VPpli), spot_dir_norm);
+-      emit_op2(p, OPCODE_SLT, slt, 0, swizzle1(spot_dir_norm,W), spot);
++      emit_op2(p, OPCODE_ADD, slt, 0, swizzle1(spot_dir_norm,W), negate(spot));
+       emit_op1(p, OPCODE_ABS, spot, 0, spot);
+       emit_op2(p, OPCODE_POW, spot, 0, spot, swizzle1(attenuation, W));
+-      emit_op2(p, OPCODE_MUL, att, 0, slt, spot);
++      /* POW(0, 0) may be NaN, and NaN * 0 would blacken the whole
++       * lighting sum: select rather than multiply by the cone test.
++       */
++      emit_op3(p, OPCODE_CMP, att, 0, slt, spot, register_scalar_const(p, 0));
+ 
+       release_temp(p, spot);
+       release_temp(p, slt);

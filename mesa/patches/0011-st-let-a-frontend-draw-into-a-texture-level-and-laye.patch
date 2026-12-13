@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Sat, 28 Nov 2026 13:46:27 +0100
+Subject: [PATCH] st: let a frontend draw into a texture level and layer
+
+Pbuffers render into one level or cube face of their texture.
+---
+ src/gallium/include/frontend/api.h  | 3 +++
+ src/mesa/state_tracker/st_manager.c | 7 +++++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/src/gallium/include/frontend/api.h b/src/gallium/include/frontend/api.h
+index df3826b024c..c9cd5dcbadf 100644
+--- a/src/gallium/include/frontend/api.h
++++ b/src/gallium/include/frontend/api.h
+@@ -324,6 +324,9 @@ struct st_framebuffer_iface
+     */
+    const struct st_visual *visual;
+ 
++   unsigned level;
++   unsigned layer;
++
+    /**
+     * Flush the front buffer.
+     *
+diff --git a/src/mesa/state_tracker/st_manager.c b/src/mesa/state_tracker/st_manager.c
+index 9e0f29a2ccd..fcfa142b660 100644
+--- a/src/mesa/state_tracker/st_manager.c
++++ b/src/mesa/state_tracker/st_manager.c
+@@ -252,6 +252,13 @@ st_framebuffer_validate(struct st_framebuffer *stfb,
+       }
+ 
+       u_surface_default_template(&surf_tmpl, textures[i]);
++      if (idx == BUFFER_FRONT_LEFT || idx == BUFFER_BACK_LEFT) {
++         surf_tmpl.u.tex.level = stfb->iface->level;
++         surf_tmpl.u.tex.first_layer = stfb->iface->layer;
++         surf_tmpl.u.tex.last_layer = stfb->iface->layer;
++         /* st_update_renderbuffer_surface finds the level from the size. */
++         strb->rtt_face = stfb->iface->layer;
++      }
+       ps = st->pipe->create_surface(st->pipe, textures[i], &surf_tmpl);
+       if (ps) {
+          st_set_ws_renderbuffer_surface(strb, ps);

@@ -1,0 +1,179 @@
+# Extensions Apple's GLEngine announces, per profile: the union of the _gleExtensionTable of 10.8, 10.9 and 10.10,
+# which 10.11-10.13 repeat; 10.7 announces a subset, 10.6 also ATI_pn_triangles (ATI hardware only).
+APPLE_aux_depth_stencil legacy
+APPLE_client_storage legacy core
+APPLE_container_object_shareable core
+APPLE_element_array legacy
+APPLE_fence legacy
+APPLE_float_pixels legacy
+APPLE_flush_buffer_range legacy
+APPLE_flush_render legacy core
+APPLE_get_framebuffer_texture_target legacy core
+APPLE_get_uniform_stages legacy core
+APPLE_object_purgeable legacy core
+APPLE_packed_pixels legacy
+APPLE_pixel_buffer legacy
+APPLE_rgb_422 legacy core
+APPLE_row_bytes legacy core
+APPLE_specular_vector legacy
+APPLE_texture_range legacy core
+APPLE_transform_hint legacy
+APPLE_vertex_array_object legacy
+APPLE_vertex_array_range legacy
+APPLE_vertex_point_size legacy
+APPLE_vertex_program_evaluators legacy
+APPLE_ycbcr_422 legacy
+ARB_ES2_compatibility core
+ARB_blend_func_extended core
+ARB_color_buffer_float legacy
+ARB_depth_buffer_float legacy
+ARB_depth_clamp legacy
+ARB_depth_texture legacy
+ARB_draw_buffers legacy
+ARB_draw_buffers_blend core
+ARB_draw_elements_base_vertex legacy
+ARB_draw_indirect core
+ARB_draw_instanced legacy
+ARB_explicit_attrib_location core
+ARB_fragment_program legacy
+ARB_fragment_program_shadow legacy
+ARB_fragment_shader legacy
+ARB_framebuffer_object legacy
+ARB_framebuffer_sRGB legacy
+ARB_gpu_shader5 core
+ARB_gpu_shader_fp64 core
+ARB_half_float_pixel legacy
+ARB_half_float_vertex legacy
+ARB_imaging legacy
+ARB_instanced_arrays legacy core
+ARB_internalformat_query core
+ARB_multisample legacy
+ARB_multitexture legacy
+ARB_occlusion_query legacy
+ARB_occlusion_query2 core
+ARB_pixel_buffer_object legacy
+ARB_point_parameters legacy
+ARB_point_sprite legacy
+ARB_provoking_vertex legacy
+ARB_sample_shading core
+ARB_sampler_objects core
+ARB_seamless_cube_map legacy
+ARB_separate_shader_objects core
+ARB_shader_bit_encoding core
+ARB_shader_objects legacy
+ARB_shader_subroutine core
+ARB_shader_texture_lod legacy
+ARB_shading_language_100 legacy
+ARB_shading_language_include core
+ARB_shadow legacy
+ARB_shadow_ambient legacy
+ARB_sync legacy
+ARB_tessellation_shader core
+ARB_texture_border_clamp legacy
+ARB_texture_buffer_object_rgb32 core
+ARB_texture_compression legacy
+ARB_texture_compression_rgtc legacy
+ARB_texture_cube_map legacy
+ARB_texture_cube_map_array core
+ARB_texture_env_add legacy
+ARB_texture_env_combine legacy
+ARB_texture_env_crossbar legacy
+ARB_texture_env_dot3 legacy
+ARB_texture_float legacy
+ARB_texture_gather core
+ARB_texture_mirrored_repeat legacy
+ARB_texture_non_power_of_two legacy
+ARB_texture_query_lod core
+ARB_texture_rectangle legacy
+ARB_texture_rg legacy
+ARB_texture_rgb10_a2ui core
+ARB_texture_storage core
+ARB_texture_swizzle core
+ARB_timer_query core
+ARB_transform_feedback2 core
+ARB_transform_feedback3 core
+ARB_transpose_matrix legacy
+ARB_vertex_array_bgra legacy
+ARB_vertex_attrib_64bit core
+ARB_vertex_blend legacy
+ARB_vertex_buffer_object legacy
+ARB_vertex_program legacy
+ARB_vertex_shader legacy
+ARB_vertex_type_2_10_10_10_rev core
+ARB_viewport_array core
+ARB_window_pos legacy
+ATI_blend_equation_separate legacy
+ATI_blend_weighted_minmax legacy
+ATI_point_cull_mode legacy
+ATI_separate_stencil legacy
+ATI_texture_compression_3dc legacy
+ATI_texture_env_combine3 legacy
+ATI_texture_float legacy
+ATI_texture_mirror_once legacy core
+EXT_abgr legacy
+EXT_bgra legacy
+EXT_bindable_uniform legacy
+EXT_blend_color legacy
+EXT_blend_equation_separate legacy
+EXT_blend_func_separate legacy
+EXT_blend_minmax legacy
+EXT_blend_subtract legacy
+EXT_clip_volume_hint legacy
+EXT_compiled_vertex_array legacy
+EXT_debug_label legacy core
+EXT_debug_marker legacy core
+EXT_depth_bounds_test legacy core
+EXT_draw_buffers2 legacy
+EXT_draw_range_elements legacy
+EXT_fog_coord legacy
+EXT_framebuffer_blit legacy
+EXT_framebuffer_multisample legacy
+EXT_framebuffer_multisample_blit_scaled legacy core
+EXT_framebuffer_object legacy
+EXT_framebuffer_sRGB legacy
+EXT_geometry_shader4 legacy
+EXT_gpu_program_parameters legacy
+EXT_gpu_shader4 legacy
+EXT_multi_draw_arrays legacy
+EXT_packed_depth_stencil legacy
+EXT_packed_float legacy
+EXT_provoking_vertex legacy
+EXT_rescale_normal legacy
+EXT_secondary_color legacy
+EXT_separate_specular_color legacy
+EXT_shadow_funcs legacy
+EXT_stencil_two_side legacy
+EXT_stencil_wrap legacy
+EXT_texture_array legacy
+EXT_texture_compression_dxt1 legacy
+EXT_texture_compression_s3tc legacy core
+EXT_texture_env_add legacy
+EXT_texture_filter_anisotropic legacy core
+EXT_texture_integer legacy
+EXT_texture_lod_bias legacy
+EXT_texture_mirror_clamp legacy core
+EXT_texture_rectangle legacy
+EXT_texture_sRGB legacy
+EXT_texture_sRGB_decode legacy core
+EXT_texture_shared_exponent legacy
+EXT_timer_query legacy
+EXT_transform_feedback legacy
+EXT_vertex_array_bgra legacy
+IBM_rasterpos_clip legacy
+NV_blend_square legacy
+NV_conditional_render legacy
+NV_depth_clamp legacy
+NV_fog_distance legacy
+NV_fragment_program2 legacy
+NV_fragment_program_option legacy
+NV_light_max_exponent legacy
+NV_multisample_filter_hint legacy
+NV_point_sprite legacy
+NV_texgen_reflection legacy
+NV_texture_barrier legacy core
+NV_vertex_program2_option legacy
+NV_vertex_program3 legacy
+SGIS_generate_mipmap legacy
+SGIS_texture_edge_clamp legacy
+SGIS_texture_lod legacy
+SGI_color_matrix legacy

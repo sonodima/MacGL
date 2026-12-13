@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Wed, 25 Nov 2026 09:48:45 +0100
+Subject: [PATCH] virgl: no double vertex formats on gles hosts
+
+GLES hosts have no 64-bit vertex attributes; u_vbuf converts them.
+---
+ src/gallium/drivers/virgl/virgl_screen.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/gallium/drivers/virgl/virgl_screen.c b/src/gallium/drivers/virgl/virgl_screen.c
+index 27bd89af5ed..aa4f39bb292 100644
+--- a/src/gallium/drivers/virgl/virgl_screen.c
++++ b/src/gallium/drivers/virgl/virgl_screen.c
+@@ -582,6 +582,11 @@ virgl_is_vertex_format_supported(struct pipe_screen *screen,
+ 
+    if (format_desc->channel[i].type == UTIL_FORMAT_TYPE_FIXED)
+       return false;
++
++   /* FAKE_FP64 is virglrenderer's VIRGL_CAP_HOST_IS_GLES: GLES has no double vertex attributes. */
++   if (format_desc->channel[i].size == 64 &&
++       (vscreen->caps.caps.v2.capability_bits & VIRGL_CAP_FAKE_FP64))
++      return false;
+    return true;
+ }
+ 

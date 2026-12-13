@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Fri, 11 Dec 2026 16:10:19 +0100
+Subject: [PATCH] virgl: bound uniforms by the host's limit
+
+Mesa 21.3 sized the default uniform block from the constant buffer
+size, which virgl fixes at 4096 vec4 for UBOs, so
+GL_MAX_*_UNIFORM_COMPONENTS read 16384 while an NVIDIA host compiles
+at most 4096 components per stage: shaders sizing their uniform arrays
+from the limit failed on the host (piglit glsl-fs-uniform-array-6).
+As in current Mesa, the default block is bounded by a separate cap,
+filled from the host's per-stage value when the host reports it
+(host_feature_check_version >= 12). The capset structure gains the
+fields up to max_const_buffer_size.
+---
+ src/gallium/drivers/virgl/virgl_screen.c | 3 +++
+ src/gallium/include/pipe/p_defines.h     | 1 +
+ src/mesa/state_tracker/st_extensions.c   | 7 ++++++-
+ src/virtio/virtio-gpu/virgl_hw.h         | 3 +++
+ 4 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/src/gallium/drivers/virgl/virgl_screen.c b/src/gallium/drivers/virgl/virgl_screen.c
+index e025bb23eb8..7defc197454 100644
+--- a/src/gallium/drivers/virgl/virgl_screen.c
++++ b/src/gallium/drivers/virgl/virgl_screen.c
+@@ -424,6 +424,9 @@ virgl_get_shader_param(struct pipe_screen *screen,
+          return 32;
+       case PIPE_SHADER_CAP_MAX_CONST_BUFFER_SIZE:
+          return 4096 * sizeof(float[4]);
++      case PIPE_SHADER_CAP_MAX_CONST_BUFFER0_SIZE:
++         return vscreen->caps.caps.v2.host_feature_check_version < 12 ?
++                4096 * sizeof(float[4]) : vscreen->caps.caps.v2.max_const_buffer_size[shader];
+       case PIPE_SHADER_CAP_MAX_SHADER_BUFFERS:
+          if (shader == PIPE_SHADER_FRAGMENT || shader == PIPE_SHADER_COMPUTE)
+             return vscreen->caps.caps.v2.max_shader_buffer_frag_compute;
+diff --git a/src/gallium/include/pipe/p_defines.h b/src/gallium/include/pipe/p_defines.h
+index 608667b1468..d570db836aa 100644
+--- a/src/gallium/include/pipe/p_defines.h
++++ b/src/gallium/include/pipe/p_defines.h
+@@ -1086,6 +1086,7 @@ enum pipe_shader_cap
+    PIPE_SHADER_CAP_TGSI_LDEXP_SUPPORTED,
+    PIPE_SHADER_CAP_MAX_HW_ATOMIC_COUNTERS,
+    PIPE_SHADER_CAP_MAX_HW_ATOMIC_COUNTER_BUFFERS,
++   PIPE_SHADER_CAP_MAX_CONST_BUFFER0_SIZE,
+ };
+ 
+ /**
+diff --git a/src/mesa/state_tracker/st_extensions.c b/src/mesa/state_tracker/st_extensions.c
+index fc5305e2340..cb2974935f5 100644
+--- a/src/mesa/state_tracker/st_extensions.c
++++ b/src/mesa/state_tracker/st_extensions.c
+@@ -218,9 +218,14 @@ void st_init_limits(struct pipe_screen *screen,
+       pc->MaxAddressRegs =
+       pc->MaxNativeAddressRegs = sh == PIPE_SHADER_VERTEX ? 1 : 0;
+ 
++      /* Uniforms live in constant buffer 0, which a driver may bound below its other constant buffers. */
+       pc->MaxUniformComponents =
+          screen->get_shader_param(screen, sh,
+-                                  PIPE_SHADER_CAP_MAX_CONST_BUFFER_SIZE) / 4;
++                                  PIPE_SHADER_CAP_MAX_CONST_BUFFER0_SIZE) / 4;
++      if (!pc->MaxUniformComponents)
++         pc->MaxUniformComponents =
++            screen->get_shader_param(screen, sh,
++                                     PIPE_SHADER_CAP_MAX_CONST_BUFFER_SIZE) / 4;
+ 
+       /* reserve space in the default-uniform for lowered state */
+       if (sh == PIPE_SHADER_VERTEX ||
+diff --git a/src/virtio/virtio-gpu/virgl_hw.h b/src/virtio/virtio-gpu/virgl_hw.h
+index 55f974d7883..1c0ddbba0bb 100644
+--- a/src/virtio/virtio-gpu/virgl_hw.h
++++ b/src/virtio/virtio-gpu/virgl_hw.h
+@@ -598,6 +598,9 @@ struct virgl_caps_v2 {
+         uint32_t max_video_memory;
+         char renderer[64];
+         float max_anisotropy;
++        uint32_t max_texture_samplers;
++        struct virgl_supported_format_mask supported_multisample_formats;
++        uint32_t max_const_buffer_size[6]; // PIPE_SHADER_TYPES
+ };
+ 
+ union virgl_caps {

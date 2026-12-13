@@ -1,0 +1,978 @@
+# OpenGL.framework's dispatch table as the engine fills it, in order: return type, member, parameters after the
+# context, and the GL commands it resolves to, the first found wins. From the 10.9 SDK's gliDispatch.h, with the
+# names CGLMacro.h and Mesa's GL registry give: its 974 entries are the most any supported release passes (10.6: 764,
+# 10.7: 968, 10.8: 972, 10.9-10.13: 974).
+void	accum	GLenum op, GLfloat value	glAccum
+void	alpha_func	GLenum func, GLclampf ref	glAlphaFunc
+GLboolean	are_textures_resident	GLsizei n, const GLuint *textures, GLboolean *residences	glAreTexturesResident
+void	array_element	GLint i	glArrayElement
+void	begin	GLenum mode	glBegin
+void	bind_texture	GLenum target, GLuint texture	glBindTexture
+void	bitmap	GLsizei width, GLsizei height, GLfloat xorig, GLfloat yorig, GLfloat xmove, GLfloat ymove, const GLubyte *bitmap	glBitmap
+void	blend_func	GLenum sfactor, GLenum dfactor	glBlendFunc
+void	call_list	GLuint list	glCallList
+void	call_lists	GLsizei n, GLenum type, const GLvoid *lists	glCallLists
+void	clear	GLbitfield mask	glClear
+void	clear_accum	GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha	glClearAccum
+void	clear_color	GLclampf red, GLclampf green, GLclampf blue, GLclampf alpha	glClearColor
+void	clear_depth	GLclampd depth	glClearDepth
+void	clear_index	GLfloat c	glClearIndex
+void	clear_stencil	GLint s	glClearStencil
+void	clip_plane	GLenum plane, const GLdouble *equation	glClipPlane
+void	color3b	GLbyte red, GLbyte green, GLbyte blue	glColor3b
+void	color3bv	const GLbyte *v	glColor3bv
+void	color3d	GLdouble red, GLdouble green, GLdouble blue	glColor3d
+void	color3dv	const GLdouble *v	glColor3dv
+void	color3f	GLfloat red, GLfloat green, GLfloat blue	glColor3f
+void	color3fv	const GLfloat *v	glColor3fv
+void	color3i	GLint red, GLint green, GLint blue	glColor3i
+void	color3iv	const GLint *v	glColor3iv
+void	color3s	GLshort red, GLshort green, GLshort blue	glColor3s
+void	color3sv	const GLshort *v	glColor3sv
+void	color3ub	GLubyte red, GLubyte green, GLubyte blue	glColor3ub
+void	color3ubv	const GLubyte *v	glColor3ubv
+void	color3ui	GLuint red, GLuint green, GLuint blue	glColor3ui
+void	color3uiv	const GLuint *v	glColor3uiv
+void	color3us	GLushort red, GLushort green, GLushort blue	glColor3us
+void	color3usv	const GLushort *v	glColor3usv
+void	color4b	GLbyte red, GLbyte green, GLbyte blue, GLbyte alpha	glColor4b
+void	color4bv	const GLbyte *v	glColor4bv
+void	color4d	GLdouble red, GLdouble green, GLdouble blue, GLdouble alpha	glColor4d
+void	color4dv	const GLdouble *v	glColor4dv
+void	color4f	GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha	glColor4f
+void	color4fv	const GLfloat *v	glColor4fv
+void	color4i	GLint red, GLint green, GLint blue, GLint alpha	glColor4i
+void	color4iv	const GLint *v	glColor4iv
+void	color4s	GLshort red, GLshort green, GLshort blue, GLshort alpha	glColor4s
+void	color4sv	const GLshort *v	glColor4sv
+void	color4ub	GLubyte red, GLubyte green, GLubyte blue, GLubyte alpha	glColor4ub
+void	color4ubv	const GLubyte *v	glColor4ubv
+void	color4ui	GLuint red, GLuint green, GLuint blue, GLuint alpha	glColor4ui
+void	color4uiv	const GLuint *v	glColor4uiv
+void	color4us	GLushort red, GLushort green, GLushort blue, GLushort alpha	glColor4us
+void	color4usv	const GLushort *v	glColor4usv
+void	color_mask	GLboolean red, GLboolean green, GLboolean blue, GLboolean alpha	glColorMask
+void	color_material	GLenum face, GLenum mode	glColorMaterial
+void	color_pointer	GLint size, GLenum type, GLsizei stride, const GLvoid *pointer	glColorPointer
+void	copy_pixels	GLint x, GLint y, GLsizei width, GLsizei height, GLenum type	glCopyPixels
+void	copy_tex_image1D	GLenum target, GLint level, GLenum internalFormat, GLint x, GLint y, GLsizei width, GLint border	glCopyTexImage1D
+void	copy_tex_image2D	GLenum target, GLint level, GLenum internalFormat, GLint x, GLint y, GLsizei width, GLsizei height, GLint border	glCopyTexImage2D
+void	copy_tex_sub_image1D	GLenum target, GLint level, GLint xoffset, GLint x, GLint y, GLsizei width	glCopyTexSubImage1D
+void	copy_tex_sub_image2D	GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint x, GLint y, GLsizei width, GLsizei height	glCopyTexSubImage2D
+void	cull_face	GLenum mode	glCullFace
+void	delete_lists	GLuint list, GLsizei range	glDeleteLists
+void	delete_textures	GLsizei n, const GLuint *textures	glDeleteTextures
+void	depth_func	GLenum func	glDepthFunc
+void	depth_mask	GLboolean flag	glDepthMask
+void	depth_range	GLclampd zNear, GLclampd zFar	glDepthRange
+void	disable	GLenum cap	glDisable
+void	disable_client_state	GLenum array	glDisableClientState
+void	draw_arrays	GLenum mode, GLint first, GLsizei count	glDrawArrays
+void	draw_buffer	GLenum mode	glDrawBuffer
+void	draw_elements	GLenum mode, GLsizei count, GLenum type, const GLvoid *indices	glDrawElements
+void	draw_pixels	GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *pixels	glDrawPixels
+void	edge_flag	GLboolean flag	glEdgeFlag
+void	edge_flag_pointer	GLsizei stride, const GLvoid *pointer	glEdgeFlagPointer
+void	edge_flagv	const GLboolean *flag	glEdgeFlagv
+void	enable	GLenum cap	glEnable
+void	enable_client_state	GLenum array	glEnableClientState
+void	end		glEnd
+void	end_list		glEndList
+void	eval_coord1d	GLdouble u	glEvalCoord1d
+void	eval_coord1dv	const GLdouble *u	glEvalCoord1dv
+void	eval_coord1f	GLfloat u	glEvalCoord1f
+void	eval_coord1fv	const GLfloat *u	glEvalCoord1fv
+void	eval_coord2d	GLdouble u, GLdouble v	glEvalCoord2d
+void	eval_coord2dv	const GLdouble *u	glEvalCoord2dv
+void	eval_coord2f	GLfloat u, GLfloat v	glEvalCoord2f
+void	eval_coord2fv	const GLfloat *u	glEvalCoord2fv
+void	eval_mesh1	GLenum mode, GLint i1, GLint i2	glEvalMesh1
+void	eval_mesh2	GLenum mode, GLint i1, GLint i2, GLint j1, GLint j2	glEvalMesh2
+void	eval_point1	GLint i	glEvalPoint1
+void	eval_point2	GLint i, GLint j	glEvalPoint2
+void	feedback_buffer	GLsizei size, GLenum type, GLfloat *buffer	glFeedbackBuffer
+void	finish		glFinish
+void	flush		glFlush
+void	fogf	GLenum pname, GLfloat param	glFogf
+void	fogfv	GLenum pname, const GLfloat *params	glFogfv
+void	fogi	GLenum pname, GLint param	glFogi
+void	fogiv	GLenum pname, const GLint *params	glFogiv
+void	front_face	GLenum mode	glFrontFace
+void	frustum	GLdouble left, GLdouble right, GLdouble bottom, GLdouble top, GLdouble zNear, GLdouble zFar	glFrustum
+GLuint	gen_lists	GLsizei range	glGenLists
+void	gen_textures	GLsizei n, GLuint *textures	glGenTextures
+void	get_booleanv	GLenum pname, GLboolean *params	glGetBooleanv
+void	get_clip_plane	GLenum plane, GLdouble *equation	glGetClipPlane
+void	get_doublev	GLenum pname, GLdouble *params	glGetDoublev
+GLenum	get_error		glGetError
+void	get_floatv	GLenum pname, GLfloat *params	glGetFloatv
+void	get_integerv	GLenum pname, GLint *params	glGetIntegerv
+void	get_lightfv	GLenum light, GLenum pname, GLfloat *params	glGetLightfv
+void	get_lightiv	GLenum light, GLenum pname, GLint *params	glGetLightiv
+void	get_mapdv	GLenum target, GLenum query, GLdouble *v	glGetMapdv
+void	get_mapfv	GLenum target, GLenum query, GLfloat *v	glGetMapfv
+void	get_mapiv	GLenum target, GLenum query, GLint *v	glGetMapiv
+void	get_materialfv	GLenum face, GLenum pname, GLfloat *params	glGetMaterialfv
+void	get_materialiv	GLenum face, GLenum pname, GLint *params	glGetMaterialiv
+void	get_pixel_mapfv	GLenum map, GLfloat *values	glGetPixelMapfv
+void	get_pixel_mapuiv	GLenum map, GLuint *values	glGetPixelMapuiv
+void	get_pixel_mapusv	GLenum map, GLushort *values	glGetPixelMapusv
+void	get_pointerv	GLenum pname, GLvoid **params	glGetPointerv
+void	get_polygon_stipple	GLubyte *mask	glGetPolygonStipple
+const GLubyte*	get_string	GLenum name	glGetString
+void	get_tex_envfv	GLenum target, GLenum pname, GLfloat *params	glGetTexEnvfv
+void	get_tex_enviv	GLenum target, GLenum pname, GLint *params	glGetTexEnviv
+void	get_tex_gendv	GLenum coord, GLenum pname, GLdouble *params	glGetTexGendv
+void	get_tex_genfv	GLenum coord, GLenum pname, GLfloat *params	glGetTexGenfv
+void	get_tex_geniv	GLenum coord, GLenum pname, GLint *params	glGetTexGeniv
+void	get_tex_image	GLenum target, GLint level, GLenum format, GLenum type, GLvoid *pixels	glGetTexImage
+void	get_tex_level_parameterfv	GLenum target, GLint level, GLenum pname, GLfloat *params	glGetTexLevelParameterfv
+void	get_tex_level_parameteriv	GLenum target, GLint level, GLenum pname, GLint *params	glGetTexLevelParameteriv
+void	get_tex_parameterfv	GLenum target, GLenum pname, GLfloat *params	glGetTexParameterfv
+void	get_tex_parameteriv	GLenum target, GLenum pname, GLint *params	glGetTexParameteriv
+void	hint	GLenum target, GLenum mode	glHint
+void	index_mask	GLuint mask	glIndexMask
+void	index_pointer	GLenum type, GLsizei stride, const GLvoid *pointer	glIndexPointer
+void	indexd	GLdouble c	glIndexd
+void	indexdv	const GLdouble *c	glIndexdv
+void	indexf	GLfloat c	glIndexf
+void	indexfv	const GLfloat *c	glIndexfv
+void	indexi	GLint c	glIndexi
+void	indexiv	const GLint *c	glIndexiv
+void	indexs	GLshort c	glIndexs
+void	indexsv	const GLshort *c	glIndexsv
+void	indexub	GLubyte c	glIndexub
+void	indexubv	const GLubyte *c	glIndexubv
+void	init_names		glInitNames
+void	interleaved_arrays	GLenum format, GLsizei stride, const GLvoid *pointer	glInterleavedArrays
+GLboolean	is_enabled	GLenum cap	glIsEnabled
+GLboolean	is_list	GLuint list	glIsList
+GLboolean	is_texture	GLuint texture	glIsTexture
+void	light_modelf	GLenum pname, GLfloat param	glLightModelf
+void	light_modelfv	GLenum pname, const GLfloat *params	glLightModelfv
+void	light_modeli	GLenum pname, GLint param	glLightModeli
+void	light_modeliv	GLenum pname, const GLint *params	glLightModeliv
+void	lightf	GLenum light, GLenum pname, GLfloat param	glLightf
+void	lightfv	GLenum light, GLenum pname, const GLfloat *params	glLightfv
+void	lighti	GLenum light, GLenum pname, GLint param	glLighti
+void	lightiv	GLenum light, GLenum pname, const GLint *params	glLightiv
+void	line_stipple	GLint factor, GLushort pattern	glLineStipple
+void	line_width	GLfloat width	glLineWidth
+void	list_base	GLuint base	glListBase
+void	load_identity		glLoadIdentity
+void	load_matrixd	const GLdouble *m	glLoadMatrixd
+void	load_matrixf	const GLfloat *m	glLoadMatrixf
+void	load_name	GLuint name	glLoadName
+void	logic_op	GLenum opcode	glLogicOp
+void	map1d	GLenum target, GLdouble u1, GLdouble u2, GLint stride, GLint order, const GLdouble *points	glMap1d
+void	map1f	GLenum target, GLfloat u1, GLfloat u2, GLint stride, GLint order, const GLfloat *points	glMap1f
+void	map2d	GLenum target, GLdouble u1, GLdouble u2, GLint ustride, GLint uorder, GLdouble v1, GLdouble v2, GLint vstride, GLint vorder, const GLdouble *points	glMap2d
+void	map2f	GLenum target, GLfloat u1, GLfloat u2, GLint ustride, GLint uorder, GLfloat v1, GLfloat v2, GLint vstride, GLint vorder, const GLfloat *points	glMap2f
+void	map_grid1d	GLint un, GLdouble u1, GLdouble u2	glMapGrid1d
+void	map_grid1f	GLint un, GLfloat u1, GLfloat u2	glMapGrid1f
+void	map_grid2d	GLint un, GLdouble u1, GLdouble u2, GLint vn, GLdouble v1, GLdouble v2	glMapGrid2d
+void	map_grid2f	GLint un, GLfloat u1, GLfloat u2, GLint vn, GLfloat v1, GLfloat v2	glMapGrid2f
+void	materialf	GLenum face, GLenum pname, GLfloat param	glMaterialf
+void	materialfv	GLenum face, GLenum pname, const GLfloat *params	glMaterialfv
+void	materiali	GLenum face, GLenum pname, GLint param	glMateriali
+void	materialiv	GLenum face, GLenum pname, const GLint *params	glMaterialiv
+void	matrix_mode	GLenum mode	glMatrixMode
+void	mult_matrixd	const GLdouble *m	glMultMatrixd
+void	mult_matrixf	const GLfloat *m	glMultMatrixf
+void	new_list	GLuint list, GLenum mode	glNewList
+void	normal3b	GLbyte nx, GLbyte ny, GLbyte nz	glNormal3b
+void	normal3bv	const GLbyte *v	glNormal3bv
+void	normal3d	GLdouble nx, GLdouble ny, GLdouble nz	glNormal3d
+void	normal3dv	const GLdouble *v	glNormal3dv
+void	normal3f	GLfloat nx, GLfloat ny, GLfloat nz	glNormal3f
+void	normal3fv	const GLfloat *v	glNormal3fv
+void	normal3i	GLint nx, GLint ny, GLint nz	glNormal3i
+void	normal3iv	const GLint *v	glNormal3iv
+void	normal3s	GLshort nx, GLshort ny, GLshort nz	glNormal3s
+void	normal3sv	const GLshort *v	glNormal3sv
+void	normal_pointer	GLenum type, GLsizei stride, const GLvoid *pointer	glNormalPointer
+void	ortho	GLdouble left, GLdouble right, GLdouble bottom, GLdouble top, GLdouble zNear, GLdouble zFar	glOrtho
+void	pass_through	GLfloat token	glPassThrough
+void	pixel_mapfv	GLenum map, GLsizei mapsize, const GLfloat *values	glPixelMapfv
+void	pixel_mapuiv	GLenum map, GLsizei mapsize, const GLuint *values	glPixelMapuiv
+void	pixel_mapusv	GLenum map, GLsizei mapsize, const GLushort *values	glPixelMapusv
+void	pixel_storef	GLenum pname, GLfloat param	glPixelStoref
+void	pixel_storei	GLenum pname, GLint param	glPixelStorei
+void	pixel_transferf	GLenum pname, GLfloat param	glPixelTransferf
+void	pixel_transferi	GLenum pname, GLint param	glPixelTransferi
+void	pixel_zoom	GLfloat xfactor, GLfloat yfactor	glPixelZoom
+void	point_size	GLfloat size	glPointSize
+void	polygon_mode	GLenum face, GLenum mode	glPolygonMode
+void	polygon_offset	GLfloat factor, GLfloat units	glPolygonOffset
+void	polygon_stipple	const GLubyte *mask	glPolygonStipple
+void	pop_attrib		glPopAttrib
+void	pop_client_attrib		glPopClientAttrib
+void	pop_matrix		glPopMatrix
+void	pop_name		glPopName
+void	prioritize_textures	GLsizei n, const GLuint *textures, const GLclampf *priorities	glPrioritizeTextures
+void	push_attrib	GLbitfield mask	glPushAttrib
+void	push_client_attrib	GLbitfield mask	glPushClientAttrib
+void	push_matrix		glPushMatrix
+void	push_name	GLuint name	glPushName
+void	raster_pos2d	GLdouble x, GLdouble y	glRasterPos2d
+void	raster_pos2dv	const GLdouble *v	glRasterPos2dv
+void	raster_pos2f	GLfloat x, GLfloat y	glRasterPos2f
+void	raster_pos2fv	const GLfloat *v	glRasterPos2fv
+void	raster_pos2i	GLint x, GLint y	glRasterPos2i
+void	raster_pos2iv	const GLint *v	glRasterPos2iv
+void	raster_pos2s	GLshort x, GLshort y	glRasterPos2s
+void	raster_pos2sv	const GLshort *v	glRasterPos2sv
+void	raster_pos3d	GLdouble x, GLdouble y, GLdouble z	glRasterPos3d
+void	raster_pos3dv	const GLdouble *v	glRasterPos3dv
+void	raster_pos3f	GLfloat x, GLfloat y, GLfloat z	glRasterPos3f
+void	raster_pos3fv	const GLfloat *v	glRasterPos3fv
+void	raster_pos3i	GLint x, GLint y, GLint z	glRasterPos3i
+void	raster_pos3iv	const GLint *v	glRasterPos3iv
+void	raster_pos3s	GLshort x, GLshort y, GLshort z	glRasterPos3s
+void	raster_pos3sv	const GLshort *v	glRasterPos3sv
+void	raster_pos4d	GLdouble x, GLdouble y, GLdouble z, GLdouble w	glRasterPos4d
+void	raster_pos4dv	const GLdouble *v	glRasterPos4dv
+void	raster_pos4f	GLfloat x, GLfloat y, GLfloat z, GLfloat w	glRasterPos4f
+void	raster_pos4fv	const GLfloat *v	glRasterPos4fv
+void	raster_pos4i	GLint x, GLint y, GLint z, GLint w	glRasterPos4i
+void	raster_pos4iv	const GLint *v	glRasterPos4iv
+void	raster_pos4s	GLshort x, GLshort y, GLshort z, GLshort w	glRasterPos4s
+void	raster_pos4sv	const GLshort *v	glRasterPos4sv
+void	read_buffer	GLenum mode	glReadBuffer
+void	read_pixels	GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLvoid *pixels	glReadPixels
+void	rectd	GLdouble x1, GLdouble y1, GLdouble x2, GLdouble y2	glRectd
+void	rectdv	const GLdouble *v1, const GLdouble *v2	glRectdv
+void	rectf	GLfloat x1, GLfloat y1, GLfloat x2, GLfloat y2	glRectf
+void	rectfv	const GLfloat *v1, const GLfloat *v2	glRectfv
+void	recti	GLint x1, GLint y1, GLint x2, GLint y2	glRecti
+void	rectiv	const GLint *v1, const GLint *v2	glRectiv
+void	rects	GLshort x1, GLshort y1, GLshort x2, GLshort y2	glRects
+void	rectsv	const GLshort *v1, const GLshort *v2	glRectsv
+GLint	render_mode	GLenum mode	glRenderMode
+void	rotated	GLdouble angle, GLdouble x, GLdouble y, GLdouble z	glRotated
+void	rotatef	GLfloat angle, GLfloat x, GLfloat y, GLfloat z	glRotatef
+void	scaled	GLdouble x, GLdouble y, GLdouble z	glScaled
+void	scalef	GLfloat x, GLfloat y, GLfloat z	glScalef
+void	scissor	GLint x, GLint y, GLsizei width, GLsizei height	glScissor
+void	select_buffer	GLsizei size, GLuint *buffer	glSelectBuffer
+void	shade_model	GLenum mode	glShadeModel
+void	stencil_func	GLenum func, GLint ref, GLuint mask	glStencilFunc
+void	stencil_mask	GLuint mask	glStencilMask
+void	stencil_op	GLenum fail, GLenum zfail, GLenum zpass	glStencilOp
+void	tex_coord1d	GLdouble s	glTexCoord1d
+void	tex_coord1dv	const GLdouble *v	glTexCoord1dv
+void	tex_coord1f	GLfloat s	glTexCoord1f
+void	tex_coord1fv	const GLfloat *v	glTexCoord1fv
+void	tex_coord1i	GLint s	glTexCoord1i
+void	tex_coord1iv	const GLint *v	glTexCoord1iv
+void	tex_coord1s	GLshort s	glTexCoord1s
+void	tex_coord1sv	const GLshort *v	glTexCoord1sv
+void	tex_coord2d	GLdouble s, GLdouble t	glTexCoord2d
+void	tex_coord2dv	const GLdouble *v	glTexCoord2dv
+void	tex_coord2f	GLfloat s, GLfloat t	glTexCoord2f
+void	tex_coord2fv	const GLfloat *v	glTexCoord2fv
+void	tex_coord2i	GLint s, GLint t	glTexCoord2i
+void	tex_coord2iv	const GLint *v	glTexCoord2iv
+void	tex_coord2s	GLshort s, GLshort t	glTexCoord2s
+void	tex_coord2sv	const GLshort *v	glTexCoord2sv
+void	tex_coord3d	GLdouble s, GLdouble t, GLdouble r	glTexCoord3d
+void	tex_coord3dv	const GLdouble *v	glTexCoord3dv
+void	tex_coord3f	GLfloat s, GLfloat t, GLfloat r	glTexCoord3f
+void	tex_coord3fv	const GLfloat *v	glTexCoord3fv
+void	tex_coord3i	GLint s, GLint t, GLint r	glTexCoord3i
+void	tex_coord3iv	const GLint *v	glTexCoord3iv
+void	tex_coord3s	GLshort s, GLshort t, GLshort r	glTexCoord3s
+void	tex_coord3sv	const GLshort *v	glTexCoord3sv
+void	tex_coord4d	GLdouble s, GLdouble t, GLdouble r, GLdouble q	glTexCoord4d
+void	tex_coord4dv	const GLdouble *v	glTexCoord4dv
+void	tex_coord4f	GLfloat s, GLfloat t, GLfloat r, GLfloat q	glTexCoord4f
+void	tex_coord4fv	const GLfloat *v	glTexCoord4fv
+void	tex_coord4i	GLint s, GLint t, GLint r, GLint q	glTexCoord4i
+void	tex_coord4iv	const GLint *v	glTexCoord4iv
+void	tex_coord4s	GLshort s, GLshort t, GLshort r, GLshort q	glTexCoord4s
+void	tex_coord4sv	const GLshort *v	glTexCoord4sv
+void	tex_coord_pointer	GLint size, GLenum type, GLsizei stride, const GLvoid *pointer	glTexCoordPointer
+void	tex_envf	GLenum target, GLenum pname, GLfloat param	glTexEnvf
+void	tex_envfv	GLenum target, GLenum pname, const GLfloat *params	glTexEnvfv
+void	tex_envi	GLenum target, GLenum pname, GLint param	glTexEnvi
+void	tex_enviv	GLenum target, GLenum pname, const GLint *params	glTexEnviv
+void	tex_gend	GLenum coord, GLenum pname, GLdouble param	glTexGend
+void	tex_gendv	GLenum coord, GLenum pname, const GLdouble *params	glTexGendv
+void	tex_genf	GLenum coord, GLenum pname, GLfloat param	glTexGenf
+void	tex_genfv	GLenum coord, GLenum pname, const GLfloat *params	glTexGenfv
+void	tex_geni	GLenum coord, GLenum pname, GLint param	glTexGeni
+void	tex_geniv	GLenum coord, GLenum pname, const GLint *params	glTexGeniv
+void	tex_image1D	GLenum target, GLint level, GLenum internalformat, GLsizei width, GLint border, GLenum format, GLenum type, const GLvoid *pixels	glTexImage1D
+void	tex_image2D	GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const GLvoid *pixels	glTexImage2D
+void	tex_parameterf	GLenum target, GLenum pname, GLfloat param	glTexParameterf
+void	tex_parameterfv	GLenum target, GLenum pname, const GLfloat *params	glTexParameterfv
+void	tex_parameteri	GLenum target, GLenum pname, GLint param	glTexParameteri
+void	tex_parameteriv	GLenum target, GLenum pname, const GLint *params	glTexParameteriv
+void	tex_sub_image1D	GLenum target, GLint level, GLint xoffset, GLsizei width, GLenum format, GLenum type, const GLvoid *pixels	glTexSubImage1D
+void	tex_sub_image2D	GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *pixels	glTexSubImage2D
+void	translated	GLdouble x, GLdouble y, GLdouble z	glTranslated
+void	translatef	GLfloat x, GLfloat y, GLfloat z	glTranslatef
+void	vertex2d	GLdouble x, GLdouble y	glVertex2d
+void	vertex2dv	const GLdouble *v	glVertex2dv
+void	vertex2f	GLfloat x, GLfloat y	glVertex2f
+void	vertex2fv	const GLfloat *v	glVertex2fv
+void	vertex2i	GLint x, GLint y	glVertex2i
+void	vertex2iv	const GLint *v	glVertex2iv
+void	vertex2s	GLshort x, GLshort y	glVertex2s
+void	vertex2sv	const GLshort *v	glVertex2sv
+void	vertex3d	GLdouble x, GLdouble y, GLdouble z	glVertex3d
+void	vertex3dv	const GLdouble *v	glVertex3dv
+void	vertex3f	GLfloat x, GLfloat y, GLfloat z	glVertex3f
+void	vertex3fv	const GLfloat *v	glVertex3fv
+void	vertex3i	GLint x, GLint y, GLint z	glVertex3i
+void	vertex3iv	const GLint *v	glVertex3iv
+void	vertex3s	GLshort x, GLshort y, GLshort z	glVertex3s
+void	vertex3sv	const GLshort *v	glVertex3sv
+void	vertex4d	GLdouble x, GLdouble y, GLdouble z, GLdouble w	glVertex4d
+void	vertex4dv	const GLdouble *v	glVertex4dv
+void	vertex4f	GLfloat x, GLfloat y, GLfloat z, GLfloat w	glVertex4f
+void	vertex4fv	const GLfloat *v	glVertex4fv
+void	vertex4i	GLint x, GLint y, GLint z, GLint w	glVertex4i
+void	vertex4iv	const GLint *v	glVertex4iv
+void	vertex4s	GLshort x, GLshort y, GLshort z, GLshort w	glVertex4s
+void	vertex4sv	const GLshort *v	glVertex4sv
+void	vertex_pointer	GLint size, GLenum type, GLsizei stride, const GLvoid *pointer	glVertexPointer
+void	viewport	GLint x, GLint y, GLsizei width, GLsizei height	glViewport
+void	blend_func_separate	GLenum sfactorRGB, GLenum dfactorRGB, GLenum sfactorAlpha, GLenum dfactorAlpha	glBlendFuncSeparate
+void	blend_color	GLclampf red, GLclampf green, GLclampf blue, GLclampf alpha	glBlendColor
+void	blend_equation	GLenum mode	glBlendEquation
+void	lock_arrays_EXT	GLint first, GLsizei count	glLockArraysEXT
+void	unlock_arrays_EXT		glUnlockArraysEXT
+void	client_active_texture	GLenum target	glClientActiveTexture
+void	active_texture	GLenum target	glActiveTexture
+void	multi_tex_coord1d	GLenum target, GLdouble s	glMultiTexCoord1d
+void	multi_tex_coord1dv	GLenum target, const GLdouble *v	glMultiTexCoord1dv
+void	multi_tex_coord1f	GLenum target, GLfloat s	glMultiTexCoord1f
+void	multi_tex_coord1fv	GLenum target, const GLfloat *v	glMultiTexCoord1fv
+void	multi_tex_coord1i	GLenum target, GLint s	glMultiTexCoord1i
+void	multi_tex_coord1iv	GLenum target, const GLint *v	glMultiTexCoord1iv
+void	multi_tex_coord1s	GLenum target, GLshort s	glMultiTexCoord1s
+void	multi_tex_coord1sv	GLenum target, const GLshort *v	glMultiTexCoord1sv
+void	multi_tex_coord2d	GLenum target, GLdouble s, GLdouble t	glMultiTexCoord2d
+void	multi_tex_coord2dv	GLenum target, const GLdouble *v	glMultiTexCoord2dv
+void	multi_tex_coord2f	GLenum target, GLfloat s, GLfloat t	glMultiTexCoord2f
+void	multi_tex_coord2fv	GLenum target, const GLfloat *v	glMultiTexCoord2fv
+void	multi_tex_coord2i	GLenum target, GLint s, GLint t	glMultiTexCoord2i
+void	multi_tex_coord2iv	GLenum target, const GLint *v	glMultiTexCoord2iv
+void	multi_tex_coord2s	GLenum target, GLshort s, GLshort t	glMultiTexCoord2s
+void	multi_tex_coord2sv	GLenum target, const GLshort *v	glMultiTexCoord2sv
+void	multi_tex_coord3d	GLenum target, GLdouble s, GLdouble t, GLdouble r	glMultiTexCoord3d
+void	multi_tex_coord3dv	GLenum target, const GLdouble *v	glMultiTexCoord3dv
+void	multi_tex_coord3f	GLenum target, GLfloat s, GLfloat t, GLfloat r	glMultiTexCoord3f
+void	multi_tex_coord3fv	GLenum target, const GLfloat *v	glMultiTexCoord3fv
+void	multi_tex_coord3i	GLenum target, GLint s, GLint t, GLint r	glMultiTexCoord3i
+void	multi_tex_coord3iv	GLenum target, const GLint *v	glMultiTexCoord3iv
+void	multi_tex_coord3s	GLenum target, GLshort s, GLshort t, GLshort r	glMultiTexCoord3s
+void	multi_tex_coord3sv	GLenum target, const GLshort *v	glMultiTexCoord3sv
+void	multi_tex_coord4d	GLenum target, GLdouble s, GLdouble t, GLdouble r, GLdouble q	glMultiTexCoord4d
+void	multi_tex_coord4dv	GLenum target, const GLdouble *v	glMultiTexCoord4dv
+void	multi_tex_coord4f	GLenum target, GLfloat s, GLfloat t, GLfloat r, GLfloat q	glMultiTexCoord4f
+void	multi_tex_coord4fv	GLenum target, const GLfloat *v	glMultiTexCoord4fv
+void	multi_tex_coord4i	GLenum target, GLint s, GLint t, GLint r, GLint q	glMultiTexCoord4i
+void	multi_tex_coord4iv	GLenum target, const GLint *v	glMultiTexCoord4iv
+void	multi_tex_coord4s	GLenum target, GLshort s, GLshort t, GLshort r, GLshort q	glMultiTexCoord4s
+void	multi_tex_coord4sv	GLenum target, const GLshort *v	glMultiTexCoord4sv
+void	load_transpose_matrixd	const GLdouble *m	glLoadTransposeMatrixd
+void	load_transpose_matrixf	const GLfloat *m	glLoadTransposeMatrixf
+void	mult_transpose_matrixd	const GLdouble *m	glMultTransposeMatrixd
+void	mult_transpose_matrixf	const GLfloat *m	glMultTransposeMatrixf
+void	compressed_tex_image3D	GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLsizei imageSize, const GLvoid *data	glCompressedTexImage3D
+void	compressed_tex_image2D	GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height, GLint border, GLsizei imageSize, const GLvoid *data	glCompressedTexImage2D
+void	compressed_tex_image1D	GLenum target, GLint level, GLenum internalformat, GLsizei width, GLint border, GLsizei imageSize, const GLvoid *data	glCompressedTexImage1D
+void	compressed_tex_sub_image3D	GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLsizei imageSize, const GLvoid *data	glCompressedTexSubImage3D
+void	compressed_tex_sub_image2D	GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLsizei imageSize, const GLvoid *data	glCompressedTexSubImage2D
+void	compressed_tex_sub_image1D	GLenum target, GLint level, GLint xoffset, GLsizei width, GLenum format, GLsizei imageSize, const GLvoid *data	glCompressedTexSubImage1D
+void	get_compressed_tex_image	GLenum target, GLint level, GLvoid *img	glGetCompressedTexImage
+void	secondary_color3b	GLbyte red, GLbyte green, GLbyte blue	glSecondaryColor3b
+void	secondary_color3bv	const GLbyte *v	glSecondaryColor3bv
+void	secondary_color3d	GLdouble red, GLdouble green, GLdouble blue	glSecondaryColor3d
+void	secondary_color3dv	const GLdouble *v	glSecondaryColor3dv
+void	secondary_color3f	GLfloat red, GLfloat green, GLfloat blue	glSecondaryColor3f
+void	secondary_color3fv	const GLfloat *v	glSecondaryColor3fv
+void	secondary_color3i	GLint red, GLint green, GLint blue	glSecondaryColor3i
+void	secondary_color3iv	const GLint *v	glSecondaryColor3iv
+void	secondary_color3s	GLshort red, GLshort green, GLshort blue	glSecondaryColor3s
+void	secondary_color3sv	const GLshort *v	glSecondaryColor3sv
+void	secondary_color3ub	GLubyte red, GLubyte green, GLubyte blue	glSecondaryColor3ub
+void	secondary_color3ubv	const GLubyte *v	glSecondaryColor3ubv
+void	secondary_color3ui	GLuint red, GLuint green, GLuint blue	glSecondaryColor3ui
+void	secondary_color3uiv	const GLuint *v	glSecondaryColor3uiv
+void	secondary_color3us	GLushort red, GLushort green, GLushort blue	glSecondaryColor3us
+void	secondary_color3usv	const GLushort *v	glSecondaryColor3usv
+void	secondary_color_pointer	GLint size, GLenum type, GLsizei stride, const GLvoid *pointer	glSecondaryColorPointer
+void	vertex_array_range_EXT	GLsizei count, const GLvoid *pointer	glVertexArrayRangeAPPLE
+void	flush_vertex_array_range_EXT	GLsizei count, const GLvoid *pointer	glFlushVertexArrayRangeAPPLE
+void	draw_range_elements	GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, const GLvoid *indices	glDrawRangeElements
+void	color_table	GLenum target, GLenum internalformat, GLsizei width, GLenum format, GLenum type, const GLvoid *table	glColorTable
+void	color_table_parameterfv	GLenum target, GLenum pname, const GLfloat *params	glColorTableParameterfv
+void	color_table_parameteriv	GLenum target, GLenum pname, const GLint *params	glColorTableParameteriv
+void	copy_color_table	GLenum target, GLenum internalformat, GLint x, GLint y, GLsizei width	glCopyColorTable
+void	get_color_table	GLenum target, GLenum format, GLenum type, GLvoid *table	glGetColorTable
+void	get_color_table_parameterfv	GLenum target, GLenum pname, GLfloat *params	glGetColorTableParameterfv
+void	get_color_table_parameteriv	GLenum target, GLenum pname, GLint *params	glGetColorTableParameteriv
+void	color_sub_table	GLenum target, GLsizei start, GLsizei count, GLenum format, GLenum type, const GLvoid *data	glColorSubTable
+void	copy_color_sub_table	GLenum target, GLsizei start, GLint x, GLint y, GLsizei width	glCopyColorSubTable
+void	convolution_filter1D	GLenum target, GLenum internalformat, GLsizei width, GLenum format, GLenum type, const GLvoid *image	glConvolutionFilter1D
+void	convolution_filter2D	GLenum target, GLenum internalformat, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *image	glConvolutionFilter2D
+void	convolution_parameterf	GLenum target, GLenum pname, GLfloat params	glConvolutionParameterf
+void	convolution_parameterfv	GLenum target, GLenum pname, const GLfloat *params	glConvolutionParameterfv
+void	convolution_parameteri	GLenum target, GLenum pname, GLint params	glConvolutionParameteri
+void	convolution_parameteriv	GLenum target, GLenum pname, const GLint *params	glConvolutionParameteriv
+void	copy_convolution_filter1D	GLenum target, GLenum internalformat, GLint x, GLint y, GLsizei width	glCopyConvolutionFilter1D
+void	copy_convolution_filter2D	GLenum target, GLenum internalformat, GLint x, GLint y, GLsizei width, GLsizei height	glCopyConvolutionFilter2D
+void	get_convolution_filter	GLenum target, GLenum format, GLenum type, GLvoid *image	glGetConvolutionFilter
+void	get_convolution_parameterfv	GLenum target, GLenum pname, GLfloat *params	glGetConvolutionParameterfv
+void	get_convolution_parameteriv	GLenum target, GLenum pname, GLint *params	glGetConvolutionParameteriv
+void	get_separable_filter	GLenum target, GLenum format, GLenum type, GLvoid *row, GLvoid *column, GLvoid *span	glGetSeparableFilter
+void	separable_filter2D	GLenum target, GLenum internalformat, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *row, const GLvoid *column	glSeparableFilter2D
+void	get_histogram	GLenum target, GLboolean reset, GLenum format, GLenum type, GLvoid *values	glGetHistogram
+void	get_histogram_parameterfv	GLenum target, GLenum pname, GLfloat *params	glGetHistogramParameterfv
+void	get_histogram_parameteriv	GLenum target, GLenum pname, GLint *params	glGetHistogramParameteriv
+void	get_minmax	GLenum target, GLboolean reset, GLenum format, GLenum type, GLvoid *values	glGetMinmax
+void	get_minmax_parameterfv	GLenum target, GLenum pname, GLfloat *params	glGetMinmaxParameterfv
+void	get_minmax_parameteriv	GLenum target, GLenum pname, GLint *params	glGetMinmaxParameteriv
+void	histogram	GLenum target, GLsizei width, GLenum internalformat, GLboolean sink	glHistogram
+void	minmax	GLenum target, GLenum internalformat, GLboolean sink	glMinmax
+void	reset_histogram	GLenum target	glResetHistogram
+void	reset_minmax	GLenum target	glResetMinmax
+void	tex_image3D	GLenum target, GLint level, GLenum internalFormat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLenum format, GLenum type, const GLvoid *pixels	glTexImage3D
+void	tex_sub_image3D	GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLenum type, const GLvoid *pixels	glTexSubImage3D
+void	copy_tex_sub_image3D	GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLint x, GLint y, GLsizei width, GLsizei height	glCopyTexSubImage3D
+void	get_uniform_indices	GLuint program, GLsizei uniformCount, const GLchar* const *uniformNames, GLuint* uniformIndices	glGetUniformIndices
+void	get_active_uniformsiv	GLuint program, GLsizei uniformCount, const GLuint* uniformIndices, GLenum pname, GLint* params	glGetActiveUniformsiv
+void	get_active_uniform_name	GLuint program, GLuint uniformIndex, GLsizei bufSize, GLsizei* length, GLchar* uniformName	glGetActiveUniformName
+GLuint	get_uniform_block_index	GLuint program, const GLchar* uniformBlockName	glGetUniformBlockIndex
+void	get_active_uniform_blockiv	GLuint program, GLuint uniformBlockIndex, GLenum pname, GLint* params	glGetActiveUniformBlockiv
+void	get_active_uniform_block_name	GLuint program, GLuint uniformBlockIndex, GLsizei bufSize, GLsizei* length, GLchar* uniformBlockName	glGetActiveUniformBlockName
+void	uniform_block_binding	GLuint program, GLuint uniformBlockIndex, GLuint uniformBlockBinding	glUniformBlockBinding
+void	get_combiner_input_parameterfv_NV	GLenum stage, GLenum portion, GLenum variable, GLenum pname, GLfloat *params	glGetCombinerInputParameterfvNV
+void	get_combiner_input_parameteriv_NV	GLenum stage, GLenum portion, GLenum variable, GLenum pname, GLint *params	glGetCombinerInputParameterivNV
+void	get_combiner_output_parameterfv_NV	GLenum stage, GLenum portion, GLenum pname, GLfloat *params	glGetCombinerOutputParameterfvNV
+void	get_combiner_output_parameteriv_NV	GLenum stage, GLenum portion, GLenum pname, GLint *params	glGetCombinerOutputParameterivNV
+void	get_final_combiner_input_parameterfv_NV	GLenum variable, GLenum pname, GLfloat *params	glGetFinalCombinerInputParameterfvNV
+void	get_final_combiner_input_parameteriv_NV	GLenum variable, GLenum pname, GLint *params	glGetFinalCombinerInputParameterivNV
+void	combiner_stage_parameterfv_NV	GLenum stage, GLenum pname, const GLfloat *params	glCombinerStageParameterfvNV
+void	get_combiner_stage_parameterfv_NV	GLenum stage, GLenum pname, GLfloat *params	glGetCombinerStageParameterfvNV
+void	texture_range_APPLE	GLenum target, GLsizei length, const GLvoid *pointer	glTextureRangeAPPLE
+void	get_tex_parameter_pointerv_APPLE	GLenum target, GLenum pname, GLvoid **params	glGetTexParameterPointervAPPLE
+void	blend_equation_separate_EXT	GLenum equationRGB, GLenum equationAlpha	glBlendEquationSeparateEXT
+void	sample_coverage	GLclampf value, GLboolean invert	glSampleCoverage
+void	sample_pass	GLenum mode	glSamplePass
+void	pn_trianglesi_ATI	GLenum pname, GLint param	glPNTrianglesiATI
+void	pn_trianglesf_ATI	GLenum pname, GLfloat param	glPNTrianglesfATI
+void	gen_fences_APPLE	GLsizei n, GLuint *fences	glGenFencesAPPLE
+void	delete_fences_APPLE	GLsizei n, const GLuint *fences	glDeleteFencesAPPLE
+void	set_fence_APPLE	GLuint fence	glSetFenceAPPLE
+GLboolean	is_fence_APPLE	GLuint fence	glIsFenceAPPLE
+GLboolean	test_fence_APPLE	GLuint fence	glTestFenceAPPLE
+void	finish_fence_APPLE	GLuint fence	glFinishFenceAPPLE
+GLboolean	test_object_APPLE	GLenum object, GLuint name	glTestObjectAPPLE
+void	finish_object_APPLE	GLenum object, GLuint name	glFinishObjectAPPLE
+void	bind_program_ARB	GLenum target, GLuint program	glBindProgramARB
+void	delete_programs_ARB	GLsizei n, const GLuint *programs	glDeleteProgramsARB
+void	gen_programs_ARB	GLsizei n, GLuint *programs	glGenProgramsARB
+GLboolean	is_program_ARB	GLuint program	glIsProgramARB
+void	vertex_attrib1s_ARB	GLuint index, GLshort x	glVertexAttrib1sARB glVertexAttrib1s
+void	vertex_attrib1f_ARB	GLuint index, GLfloat x	glVertexAttrib1fARB glVertexAttrib1f
+void	vertex_attrib1d_ARB	GLuint index, GLdouble x	glVertexAttrib1dARB glVertexAttrib1d
+void	vertex_attrib2s_ARB	GLuint index, GLshort x, GLshort y	glVertexAttrib2sARB glVertexAttrib2s
+void	vertex_attrib2f_ARB	GLuint index, GLfloat x, GLfloat y	glVertexAttrib2fARB glVertexAttrib2f
+void	vertex_attrib2d_ARB	GLuint index, GLdouble x, GLdouble y	glVertexAttrib2dARB glVertexAttrib2d
+void	vertex_attrib3s_ARB	GLuint index, GLshort x, GLshort y, GLshort z	glVertexAttrib3sARB glVertexAttrib3s
+void	vertex_attrib3f_ARB	GLuint index, GLfloat x, GLfloat y, GLfloat z	glVertexAttrib3fARB glVertexAttrib3f
+void	vertex_attrib3d_ARB	GLuint index, GLdouble x, GLdouble y, GLdouble z	glVertexAttrib3dARB glVertexAttrib3d
+void	vertex_attrib4s_ARB	GLuint index, GLshort x, GLshort y, GLshort z, GLshort w	glVertexAttrib4sARB glVertexAttrib4s
+void	vertex_attrib4f_ARB	GLuint index, GLfloat x, GLfloat y, GLfloat z, GLfloat w	glVertexAttrib4fARB glVertexAttrib4f
+void	vertex_attrib4d_ARB	GLuint index, GLdouble x, GLdouble y, GLdouble z, GLdouble w	glVertexAttrib4dARB glVertexAttrib4d
+void	vertex_attrib4Nub_ARB	GLuint index, GLubyte x, GLubyte y, GLubyte z, GLubyte w	glVertexAttrib4NubARB glVertexAttrib4Nub
+void	vertex_attrib1sv_ARB	GLuint index, const GLshort *v	glVertexAttrib1svARB glVertexAttrib1sv
+void	vertex_attrib1fv_ARB	GLuint index, const GLfloat *v	glVertexAttrib1fvARB glVertexAttrib1fv
+void	vertex_attrib1dv_ARB	GLuint index, const GLdouble *v	glVertexAttrib1dvARB glVertexAttrib1dv
+void	vertex_attrib2sv_ARB	GLuint index, const GLshort *v	glVertexAttrib2svARB glVertexAttrib2sv
+void	vertex_attrib2fv_ARB	GLuint index, const GLfloat *v	glVertexAttrib2fvARB glVertexAttrib2fv
+void	vertex_attrib2dv_ARB	GLuint index, const GLdouble *v	glVertexAttrib2dvARB glVertexAttrib2dv
+void	vertex_attrib3sv_ARB	GLuint index, const GLshort *v	glVertexAttrib3svARB glVertexAttrib3sv
+void	vertex_attrib3fv_ARB	GLuint index, const GLfloat *v	glVertexAttrib3fvARB glVertexAttrib3fv
+void	vertex_attrib3dv_ARB	GLuint index, const GLdouble *v	glVertexAttrib3dvARB glVertexAttrib3dv
+void	vertex_attrib4bv_ARB	GLuint index, const GLbyte *v	glVertexAttrib4bvARB glVertexAttrib4bv
+void	vertex_attrib4sv_ARB	GLuint index, const GLshort *v	glVertexAttrib4svARB glVertexAttrib4sv
+void	vertex_attrib4iv_ARB	GLuint index, const GLint *v	glVertexAttrib4ivARB glVertexAttrib4iv
+void	vertex_attrib4ubv_ARB	GLuint index, const GLubyte *v	glVertexAttrib4ubvARB glVertexAttrib4Nubv glVertexAttrib4ubv
+void	vertex_attrib4usv_ARB	GLuint index, const GLushort *v	glVertexAttrib4usvARB glVertexAttrib4usv
+void	vertex_attrib4uiv_ARB	GLuint index, const GLuint *v	glVertexAttrib4uivARB glVertexAttrib4uiv
+void	vertex_attrib4fv_ARB	GLuint index, const GLfloat *v	glVertexAttrib4fvARB glVertexAttrib4fv
+void	vertex_attrib4dv_ARB	GLuint index, const GLdouble *v	glVertexAttrib4dvARB glVertexAttrib4dv
+void	vertex_attrib4Nbv_ARB	GLuint index, const GLbyte *v	glVertexAttrib4NbvARB glVertexAttrib4Nbv
+void	vertex_attrib4Nsv_ARB	GLuint index, const GLshort *v	glVertexAttrib4NsvARB glVertexAttrib4Nsv
+void	vertex_attrib4Niv_ARB	GLuint index, const GLint *v	glVertexAttrib4NivARB glVertexAttrib4Niv
+void	vertex_attrib4Nubv_ARB	GLuint index, const GLubyte *v	glVertexAttrib4NubvARB
+void	vertex_attrib4Nusv_ARB	GLuint index, const GLushort *v	glVertexAttrib4NusvARB glVertexAttrib4Nusv
+void	vertex_attrib4Nuiv_ARB	GLuint index, const GLuint *v	glVertexAttrib4NuivARB glVertexAttrib4Nuiv
+void	vertex_attrib_pointer_ARB	GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const GLvoid *pointer	glVertexAttribPointerARB glVertexAttribPointer
+void	enable_vertex_attrib_array_ARB	GLuint index	glEnableVertexAttribArrayARB glEnableVertexAttribArray
+void	disable_vertex_attrib_array_ARB	GLuint index	glDisableVertexAttribArrayARB glDisableVertexAttribArray
+void	get_vertex_attribdv_ARB	GLuint index, GLenum pname, GLdouble *params	glGetVertexAttribdvARB glGetVertexAttribdv
+void	get_vertex_attribfv_ARB	GLuint index, GLenum pname, GLfloat *params	glGetVertexAttribfvARB glGetVertexAttribfv
+void	get_vertex_attribiv_ARB	GLuint index, GLenum pname, GLint *params	glGetVertexAttribivARB glGetVertexAttribiv
+void	get_vertex_attrib_pointerv_ARB	GLuint index, GLenum pname, GLvoid **pointer	glGetVertexAttribPointervARB glGetVertexAttribPointerv
+void	program_env_parameter4d_ARB	GLenum target, GLuint index, GLdouble x, GLdouble y, GLdouble z, GLdouble w	glProgramEnvParameter4dARB
+void	program_env_parameter4dv_ARB	GLenum target, GLuint index, const GLdouble *params	glProgramEnvParameter4dvARB
+void	program_env_parameter4f_ARB	GLenum target, GLuint index, GLfloat x, GLfloat y, GLfloat z, GLfloat w	glProgramEnvParameter4fARB
+void	program_env_parameter4fv_ARB	GLenum target, GLuint index, const GLfloat *params	glProgramEnvParameter4fvARB
+void	program_local_parameter4d_ARB	GLenum target, GLuint index, GLdouble x, GLdouble y, GLdouble z, GLdouble w	glProgramLocalParameter4dARB
+void	program_local_parameter4dv_ARB	GLenum target, GLuint index, const GLdouble *params	glProgramLocalParameter4dvARB
+void	program_local_parameter4f_ARB	GLenum target, GLuint index, GLfloat x, GLfloat y, GLfloat z, GLfloat w	glProgramLocalParameter4fARB
+void	program_local_parameter4fv_ARB	GLenum target, GLuint index, const GLfloat *params	glProgramLocalParameter4fvARB
+void	get_program_env_parameterdv_ARB	GLenum target, GLuint index, GLdouble *params	glGetProgramEnvParameterdvARB
+void	get_program_env_parameterfv_ARB	GLenum target, GLuint index, GLfloat *params	glGetProgramEnvParameterfvARB
+void	get_program_local_parameterdv_ARB	GLenum target, GLuint index, GLdouble *params	glGetProgramLocalParameterdvARB
+void	get_program_local_parameterfv_ARB	GLenum target, GLuint index, GLfloat *params	glGetProgramLocalParameterfvARB
+void	program_string_ARB	GLenum target, GLenum format, GLsizei len, const GLvoid* string	glProgramStringARB
+void	get_program_string_ARB	GLenum target, GLenum pname, GLvoid *string	glGetProgramStringARB
+void	get_programiv_ARB	GLenum target, GLenum pname, GLint *params	glGetProgramivARB
+void	enable_vertex_attrib_ARB	GLuint index, GLenum pname	glEnableVertexAttribAPPLE
+void	disable_vertex_attrib_ARB	GLuint index, GLenum pname	glDisableVertexAttribAPPLE
+GLboolean	is_vertex_attrib_enabled_ARB	GLuint index, GLenum pname	glIsVertexAttribEnabledAPPLE
+void	map_vertex_attrib1d_ARB	GLuint index, GLuint size, GLdouble u1, GLdouble u2, GLint stride, GLint order, const GLdouble *points	glMapVertexAttrib1dAPPLE
+void	map_vertex_attrib1f_ARB	GLuint index, GLuint size, GLfloat u1, GLfloat u2, GLint stride, GLint order, const GLfloat *points	glMapVertexAttrib1fAPPLE
+void	map_vertex_attrib2d_ARB	GLuint index, GLuint size, GLdouble u1, GLdouble u2, GLint ustride, GLint uorder, GLdouble v1, GLdouble v2, GLint vstride, GLint vorder, const GLdouble *points	glMapVertexAttrib2dAPPLE
+void	map_vertex_attrib2f_ARB	GLuint index, GLuint size, GLfloat u1, GLfloat u2, GLint ustride, GLint uorder, GLfloat v1, GLfloat v2, GLint vstride, GLint vorder, const GLfloat *points	glMapVertexAttrib2fAPPLE
+void	point_parameterf	GLenum pname, GLfloat param	glPointParameterf
+void	point_parameterfv	GLenum pname, const GLfloat *params	glPointParameterfv
+void	point_parameteri	GLenum pname, GLint param	glPointParameteri glPointParameteriNV
+void	point_parameteriv	GLenum pname, const GLint *params	glPointParameteriv glPointParameterivNV
+void	fog_coordf	GLfloat coord	glFogCoordf
+void	fog_coordfv	const GLfloat *coord	glFogCoordfv
+void	fog_coordd	GLdouble coord	glFogCoordd
+void	fog_coorddv	const GLdouble *coord	glFogCoorddv
+void	fog_coord_pointer	GLenum type, GLsizei stride, const GLvoid *pointer	glFogCoordPointer
+void	vertex_array_parameteri_EXT	GLenum pname, GLint param	glVertexArrayParameteriAPPLE
+void	bind_vertex_array_EXT	GLuint id	glBindVertexArrayAPPLE
+void	delete_vertex_arrays_EXT	GLsizei n, const GLuint *ids	glDeleteVertexArraysAPPLE
+void	gen_vertex_arrays_EXT	GLsizei n, GLuint *ids	glGenVertexArraysAPPLE
+GLboolean	is_vertex_array_EXT	GLuint id	glIsVertexArrayAPPLE
+void	element_pointer_APPLE	GLenum type, const GLvoid *pointer	glElementPointerAPPLE
+void	draw_element_array_APPLE	GLenum mode, GLint first, GLsizei count	glDrawElementArrayAPPLE
+void	draw_range_element_array_APPLE	GLenum mode, GLuint start, GLuint end, GLint first, GLsizei count	glDrawRangeElementArrayAPPLE
+void	weightbv_ARB	GLint size, const GLbyte *weights	glWeightbvARB
+void	weightsv_ARB	GLint size, const GLshort *weights	glWeightsvARB
+void	weightiv_ARB	GLint size, const GLint *weights	glWeightivARB
+void	weightfv_ARB	GLint size, const GLfloat *weights	glWeightfvARB
+void	weightdv_ARB	GLint size, const GLdouble *weights	glWeightdvARB
+void	weightubv_ARB	GLint size, const GLubyte *weights	glWeightubvARB
+void	weightusv_ARB	GLint size, const GLushort *weights	glWeightusvARB
+void	weightuiv_ARB	GLint size, const GLuint *weights	glWeightuivARB
+void	weight_pointer_ARB	GLint size, GLenum type, GLsizei stride, const GLvoid *pointer	glWeightPointerARB
+void	vertex_blend_ARB	GLint count	glVertexBlendARB
+void	multi_draw_arrays	GLenum mode, const GLint *first, const GLsizei *count, GLsizei drawcount	glMultiDrawArrays
+void	multi_draw_elements	GLenum mode, const GLsizei *count, GLenum type, const GLvoid* const *indices, GLsizei drawcount	glMultiDrawElements
+void	window_pos2d	GLdouble x, GLdouble y	glWindowPos2d
+void	window_pos2dv	const GLdouble *v	glWindowPos2dv
+void	window_pos2f	GLfloat x, GLfloat y	glWindowPos2f
+void	window_pos2fv	const GLfloat *v	glWindowPos2fv
+void	window_pos2i	GLint x, GLint y	glWindowPos2i
+void	window_pos2iv	const GLint *v	glWindowPos2iv
+void	window_pos2s	GLshort x, GLshort y	glWindowPos2s
+void	window_pos2sv	const GLshort *v	glWindowPos2sv
+void	window_pos3d	GLdouble x, GLdouble y, GLdouble z	glWindowPos3d
+void	window_pos3dv	const GLdouble *v	glWindowPos3dv
+void	window_pos3f	GLfloat x, GLfloat y, GLfloat z	glWindowPos3f
+void	window_pos3fv	const GLfloat *v	glWindowPos3fv
+void	window_pos3i	GLint x, GLint y, GLint z	glWindowPos3i
+void	window_pos3iv	const GLint *v	glWindowPos3iv
+void	window_pos3s	GLshort x, GLshort y, GLshort z	glWindowPos3s
+void	window_pos3sv	const GLshort *v	glWindowPos3sv
+void	active_stencil_face_EXT	GLenum face	glActiveStencilFaceEXT
+void	stencil_op_separate_ATI	GLenum face, GLenum sfail, GLenum dpfail, GLenum dppass	glStencilOpSeparateATI glStencilOpSeparate
+void	stencil_func_separate_ATI	GLenum frontfunc, GLenum backfunc, GLint ref, GLuint mask	glStencilFuncSeparateATI
+void	flush_render_APPLE		glFlushRenderAPPLE
+void	finish_render_APPLE		glFinishRenderAPPLE
+void	swap_APPLE		glSwapAPPLE
+void	delete_object_ARB	GLhandleARB obj	glDeleteObjectARB glDeleteShader glDeleteProgram
+GLhandleARB	get_handle_ARB	GLenum pname	glGetHandleARB
+void	detach_object_ARB	GLhandleARB containerObj, GLhandleARB attachedObj	glDetachObjectARB glDetachShader
+GLhandleARB	create_shader_object_ARB	GLenum shaderType	glCreateShaderObjectARB
+void	shader_source_ARB	GLhandleARB shaderObj, GLsizei count, const GLcharARB* const *string, const GLint *length	glShaderSourceARB glShaderSource
+void	compile_shader_ARB	GLhandleARB shaderObj	glCompileShaderARB glCompileShader
+GLhandleARB	create_program_object_ARB		glCreateProgramObjectARB
+void	attach_object_ARB	GLhandleARB containerObj, GLhandleARB obj	glAttachObjectARB glAttachShader
+void	link_program_ARB	GLhandleARB programObj	glLinkProgramARB glLinkProgram
+void	use_program_object_ARB	GLhandleARB programObj	glUseProgramObjectARB glUseProgram
+void	validate_program_ARB	GLhandleARB programObj	glValidateProgramARB glValidateProgram
+void	uniform1f_ARB	GLint location, GLfloat v0	glUniform1fARB glUniform1f
+void	uniform2f_ARB	GLint location, GLfloat v0, GLfloat v1	glUniform2fARB glUniform2f
+void	uniform3f_ARB	GLint location, GLfloat v0, GLfloat v1, GLfloat v2	glUniform3fARB glUniform3f
+void	uniform4f_ARB	GLint location, GLfloat v0, GLfloat v1, GLfloat v2, GLfloat v3	glUniform4fARB glUniform4f
+void	uniform1i_ARB	GLint location, GLint v0	glUniform1iARB glUniform1i
+void	uniform2i_ARB	GLint location, GLint v0, GLint v1	glUniform2iARB glUniform2i
+void	uniform3i_ARB	GLint location, GLint v0, GLint v1, GLint v2	glUniform3iARB glUniform3i
+void	uniform4i_ARB	GLint location, GLint v0, GLint v1, GLint v2, GLint v3	glUniform4iARB glUniform4i
+void	uniform1fv_ARB	GLint location, GLsizei count, const GLfloat *value	glUniform1fvARB glUniform1fv
+void	uniform2fv_ARB	GLint location, GLsizei count, const GLfloat *value	glUniform2fvARB glUniform2fv
+void	uniform3fv_ARB	GLint location, GLsizei count, const GLfloat *value	glUniform3fvARB glUniform3fv
+void	uniform4fv_ARB	GLint location, GLsizei count, const GLfloat *value	glUniform4fvARB glUniform4fv
+void	uniform1iv_ARB	GLint location, GLsizei count, const GLint *value	glUniform1ivARB glUniform1iv
+void	uniform2iv_ARB	GLint location, GLsizei count, const GLint *value	glUniform2ivARB glUniform2iv
+void	uniform3iv_ARB	GLint location, GLsizei count, const GLint *value	glUniform3ivARB glUniform3iv
+void	uniform4iv_ARB	GLint location, GLsizei count, const GLint *value	glUniform4ivARB glUniform4iv
+void	uniform_matrix2fv_ARB	GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glUniformMatrix2fvARB glUniformMatrix2fv
+void	uniform_matrix3fv_ARB	GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glUniformMatrix3fvARB glUniformMatrix3fv
+void	uniform_matrix4fv_ARB	GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glUniformMatrix4fvARB glUniformMatrix4fv
+void	get_object_parameterfv_ARB	GLhandleARB obj, GLenum pname, GLfloat *params	glGetObjectParameterfvARB
+void	get_object_parameteriv_ARB	GLhandleARB obj, GLenum pname, GLint *params	glGetObjectParameterivARB
+void	get_info_log_ARB	GLhandleARB obj, GLsizei maxLength, GLsizei *length, GLcharARB *infoLog	glGetInfoLogARB
+void	get_attached_objects_ARB	GLhandleARB containerObj, GLsizei maxCount, GLsizei *count, GLhandleARB *obj	glGetAttachedObjectsARB
+GLint	get_uniform_location_ARB	GLhandleARB programObj, const GLcharARB *name	glGetUniformLocationARB glGetUniformLocation
+void	get_active_uniform_ARB	GLhandleARB programObj, GLuint index, GLsizei maxLength, GLsizei *length, GLint *size, GLenum *type, GLcharARB *name	glGetActiveUniformARB glGetActiveUniform
+void	get_uniformfv_ARB	GLhandleARB programObj, GLint location, GLfloat *params	glGetUniformfvARB glGetUniformfv
+void	get_uniformiv_ARB	GLhandleARB programObj, GLint location, GLint *params	glGetUniformivARB glGetUniformiv
+void	get_shader_source_ARB	GLhandleARB obj, GLsizei maxLength, GLsizei *length, GLcharARB *source	glGetShaderSourceARB glGetShaderSource
+void	bind_attrib_location_ARB	GLhandleARB programObj, GLuint index, const GLcharARB *name	glBindAttribLocationARB glBindAttribLocation
+void	get_active_attrib_ARB	GLhandleARB programObj, GLuint index, GLsizei maxLength, GLsizei *length, GLint *size, GLenum *type, GLcharARB *name	glGetActiveAttribARB glGetActiveAttrib
+GLint	get_attrib_location_ARB	GLhandleARB programObj, const GLcharARB *name	glGetAttribLocationARB glGetAttribLocation
+void	clamp_color_ARB	GLenum target, GLenum clamp	glClampColorARB
+void	gen_queries	GLsizei n, GLuint *ids	glGenQueries
+void	delete_queries	GLsizei n, const GLuint *ids	glDeleteQueries
+GLboolean	is_query	GLuint id	glIsQuery
+void	begin_query	GLenum target, GLuint id	glBeginQuery
+void	end_query	GLenum target	glEndQuery
+void	get_queryiv	GLenum target, GLenum pname, GLint *params	glGetQueryiv
+void	get_query_objectiv	GLuint id, GLenum pname, GLint *params	glGetQueryObjectiv
+void	get_query_objectuiv	GLuint id, GLenum pname, GLuint *params	glGetQueryObjectuiv
+void	bind_buffer	GLenum target, GLuint buffer	glBindBuffer
+void	delete_buffers	GLsizei n, const GLuint *buffers	glDeleteBuffers
+void	gen_buffers	GLsizei n, GLuint *buffers	glGenBuffers
+GLboolean	is_buffer	GLuint buffer	glIsBuffer
+void	buffer_data	GLenum target, GLsizeiptrARB size, const GLvoid *data, GLenum usage	glBufferData
+void	buffer_sub_data	GLenum target, GLintptrARB offset, GLsizeiptrARB size, const GLvoid *data	glBufferSubData
+void	get_buffer_sub_data	GLenum target, GLintptrARB offset, GLsizeiptrARB size, GLvoid *data	glGetBufferSubData
+GLvoid *	map_buffer	GLenum target, GLenum access	glMapBuffer
+GLboolean	unmap_buffer	GLenum target	glUnmapBuffer
+void	get_buffer_parameteriv	GLenum target, GLenum pname, GLint *params	glGetBufferParameteriv
+void	get_buffer_pointerv	GLenum target, GLenum pname, GLvoid **params	glGetBufferPointerv
+void	depth_bounds_EXT	GLclampd zmin, GLclampd zmax	glDepthBoundsEXT
+void	draw_buffers_ARB	GLsizei n, const GLenum *bufs	glDrawBuffersARB glDrawBuffers
+GLboolean	is_shader	GLuint shader	glIsShader
+GLboolean	is_program	GLuint program	glIsProgram
+void	get_shaderiv	GLuint shader, GLenum pname, GLint *params	glGetShaderiv
+void	get_programiv	GLuint program, GLenum pname, GLint *params	glGetProgramiv
+void	get_shader_info_log	GLuint shader, GLsizei bufSize, GLsizei *length, GLchar *infoLog	glGetShaderInfoLog
+void	get_program_info_log	GLuint program, GLsizei bufSize, GLsizei *length, GLchar *infoLog	glGetProgramInfoLog
+void	stencil_func_separate	GLenum face, GLenum func, GLint ref, GLuint mask	glStencilFuncSeparate
+void	stencil_mask_separate	GLenum face, GLuint mask	glStencilMaskSeparate
+void	multi_draw_element_array_APPLE	GLenum mode, const GLint *first, const GLsizei *count, GLsizei primcount	glMultiDrawElementArrayAPPLE
+void	multi_draw_range_element_array_APPLE	GLenum mode, GLuint start, GLuint end, const GLint *first, const GLsizei *count, GLsizei primcount	glMultiDrawRangeElementArrayAPPLE
+GLboolean	is_renderbuffer_EXT	GLuint renderbuffer	glIsRenderbufferEXT glIsRenderbuffer
+void	bind_renderbuffer_EXT	GLenum target, GLuint renderbuffer	glBindRenderbufferEXT glBindRenderbuffer
+void	delete_renderbuffers_EXT	GLsizei n, const GLuint *renderbuffers	glDeleteRenderbuffersEXT glDeleteRenderbuffers
+void	gen_renderbuffers_EXT	GLsizei n, GLuint *renderbuffers	glGenRenderbuffersEXT glGenRenderbuffers
+void	renderbuffer_storage_EXT	GLenum target, GLenum internalformat, GLsizei width, GLsizei height	glRenderbufferStorageEXT glRenderbufferStorage
+void	get_renderbuffer_parameteriv_EXT	GLenum target, GLenum pname, GLint *params	glGetRenderbufferParameterivEXT glGetRenderbufferParameteriv
+GLboolean	is_framebuffer_EXT	GLuint framebuffer	glIsFramebufferEXT glIsFramebuffer
+void	bind_framebuffer_EXT	GLenum target, GLuint framebuffer	glBindFramebufferEXT glBindFramebuffer
+void	delete_framebuffers_EXT	GLsizei n, const GLuint *framebuffers	glDeleteFramebuffersEXT glDeleteFramebuffers
+void	gen_framebuffers_EXT	GLsizei n, GLuint *framebuffers	glGenFramebuffersEXT glGenFramebuffers
+GLenum	check_framebuffer_status_EXT	GLenum target	glCheckFramebufferStatusEXT glCheckFramebufferStatus
+void	framebuffer_texture1D_EXT	GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level	glFramebufferTexture1DEXT glFramebufferTexture1D
+void	framebuffer_texture2D_EXT	GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level	glFramebufferTexture2DEXT glFramebufferTexture2D
+void	framebuffer_texture3D_EXT	GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level, GLint zoffset	glFramebufferTexture3DEXT glFramebufferTexture3D
+void	framebuffer_renderbuffer_EXT	GLenum target, GLenum attachment, GLenum renderbuffertarget, GLuint renderbuffer	glFramebufferRenderbufferEXT glFramebufferRenderbuffer
+void	get_framebuffer_attachment_parameteriv_EXT	GLenum target, GLenum attachment, GLenum pname, GLint *params	glGetFramebufferAttachmentParameterivEXT glGetFramebufferAttachmentParameteriv
+void	generate_mipmap_EXT	GLenum target	glGenerateMipmapEXT glGenerateMipmap
+void	buffer_parameteri_APPLE	GLenum target, GLenum pname, GLint param	glBufferParameteriAPPLE
+void	flush_mapped_buffer_range_APPLE	GLenum target, GLintptr offset, GLsizeiptr size	glFlushMappedBufferRangeAPPLE
+void	program_env_parameters4fv_EXT	GLenum target, GLuint index, GLsizei count, const GLfloat *params	glProgramEnvParameters4fvEXT
+void	program_local_parameters4fv_EXT	GLenum target, GLuint index, GLsizei count, const GLfloat *params	glProgramLocalParameters4fvEXT
+GLenum	object_purgeable_APPLE	GLenum objectType, GLuint name, GLenum option	glObjectPurgeableAPPLE
+GLenum	object_unpurgeable_APPLE	GLenum objectType, GLuint name, GLenum option	glObjectUnpurgeableAPPLE
+void	get_object_parameteriv_APPLE	GLenum objectType, GLuint name, GLenum pname, GLint* params	glGetObjectParameterivAPPLE
+void	program_parameteri_EXT	GLuint program_name, GLenum pname, GLint value	glProgramParameteriEXT
+void	framebuffer_texture_EXT	GLenum target, GLenum attachment, GLuint texture, GLint level	glFramebufferTextureEXT
+void	framebuffer_texture_layer_EXT	GLenum target, GLenum attachment, GLuint texture, GLint level, GLint layer	glFramebufferTextureLayerEXT glFramebufferTextureLayer
+void	framebuffer_texture_face_EXT	GLenum target, GLenum attachment, GLuint texture, GLint level, GLenum face	glFramebufferTextureFaceEXT
+void	bind_buffer_range_EXT	GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size	glBindBufferRangeEXT
+void	bind_buffer_offset_EXT	GLenum target, GLuint index, GLuint buffer, GLintptr offset	glBindBufferOffsetEXT
+void	bind_buffer_base_EXT	GLenum target, GLuint index, GLuint buffer	glBindBufferBaseEXT
+void	begin_transform_feedback_EXT	GLenum primitiveMode	glBeginTransformFeedbackEXT
+void	end_transform_feedback_EXT		glEndTransformFeedbackEXT
+void	transform_feedback_varyings_EXT	GLuint program, GLsizei count, const GLchar* const *varyings, GLenum bufferMode	glTransformFeedbackVaryingsEXT
+void	get_transform_feedback_varying_EXT	GLuint program, GLuint index, GLsizei bufSize, GLsizei *length, GLsizei *size, GLenum *type, GLchar *name	glGetTransformFeedbackVaryingEXT
+void	get_integer_indexedv_EXT	GLenum param, GLuint index, GLint *values	glGetIntegerIndexedvEXT
+void	get_boolean_indexedv_EXT	GLenum param, GLuint index, GLboolean *values	glGetBooleanIndexedvEXT
+void	uniform_buffer_EXT	GLuint program, GLint location, GLuint buffer	glUniformBufferEXT
+GLint	get_uniform_buffer_size_EXT	GLuint program, GLint location	glGetUniformBufferSizeEXT
+GLintptr	get_uniform_buffer_offset_EXT	GLuint program, GLint location	glGetUniformOffsetEXT
+void	clear_colorIi_EXT	GLint r, GLint g, GLint b, GLint a	glClearColorIiEXT
+void	clear_colorIui_EXT	GLuint r, GLuint g, GLuint b, GLuint a	glClearColorIuiEXT
+void	tex_parameterIiv_EXT	GLenum target, GLenum pname, GLint *params	glTexParameterIivEXT
+void	tex_parameterIuiv_EXT	GLenum target, GLenum pname, GLuint *params	glTexParameterIuivEXT
+void	get_tex_parameterIiv_EXT	GLenum target, GLenum pname, GLint *params	glGetTexParameterIivEXT
+void	get_tex_parameterIuiv_EXT	GLenum target, GLenum pname, GLuint *params	glGetTexParameterIuivEXT
+void	vertex_attribI1i_EXT	GLuint index, GLint x	glVertexAttribI1iEXT
+void	vertex_attribI2i_EXT	GLuint index, GLint x, GLint y	glVertexAttribI2iEXT
+void	vertex_attribI3i_EXT	GLuint index, GLint x, GLint y, GLint z	glVertexAttribI3iEXT
+void	vertex_attribI4i_EXT	GLuint index, GLint x, GLint y, GLint z, GLint w	glVertexAttribI4iEXT
+void	vertex_attribI1ui_EXT	GLuint index, GLuint x	glVertexAttribI1uiEXT
+void	vertex_attribI2ui_EXT	GLuint index, GLuint x, GLuint y	glVertexAttribI2uiEXT
+void	vertex_attribI3ui_EXT	GLuint index, GLuint x, GLuint y, GLuint z	glVertexAttribI3uiEXT
+void	vertex_attribI4ui_EXT	GLuint index, GLuint x, GLuint y, GLuint z, GLuint w	glVertexAttribI4uiEXT
+void	vertex_attribI1iv_EXT	GLuint index, const GLint *v	glVertexAttribI1ivEXT
+void	vertex_attribI2iv_EXT	GLuint index, const GLint *v	glVertexAttribI2ivEXT
+void	vertex_attribI3iv_EXT	GLuint index, const GLint *v	glVertexAttribI3ivEXT
+void	vertex_attribI4iv_EXT	GLuint index, const GLint *v	glVertexAttribI4ivEXT
+void	vertex_attribI1uiv_EXT	GLuint index, const GLuint *v	glVertexAttribI1uivEXT
+void	vertex_attribI2uiv_EXT	GLuint index, const GLuint *v	glVertexAttribI2uivEXT
+void	vertex_attribI3uiv_EXT	GLuint index, const GLuint *v	glVertexAttribI3uivEXT
+void	vertex_attribI4uiv_EXT	GLuint index, const GLuint *v	glVertexAttribI4uivEXT
+void	vertex_attribI4bv_EXT	GLuint index, const GLbyte *v	glVertexAttribI4bvEXT
+void	vertex_attribI4sv_EXT	GLuint index, const GLshort *v	glVertexAttribI4svEXT
+void	vertex_attribI4ubv_EXT	GLuint index, const GLubyte *v	glVertexAttribI4ubvEXT
+void	vertex_attribI4usv_EXT	GLuint index, const GLushort *v	glVertexAttribI4usvEXT
+void	vertex_attribI_pointer_EXT	GLuint index, GLint size, GLenum type, GLsizei stride, const GLvoid *pointer	glVertexAttribIPointerEXT
+void	get_vertex_attribIiv_EXT	GLuint index, GLenum pname, GLint *params	glGetVertexAttribIivEXT
+void	get_vertex_attribIuiv_EXT	GLuint index, GLenum pname, GLuint *params	glGetVertexAttribIuivEXT
+void	uniform1ui_EXT	GLint location, GLuint v0	glUniform1uiEXT
+void	uniform2ui_EXT	GLint location, GLuint v0, GLuint v1	glUniform2uiEXT
+void	uniform3ui_EXT	GLint location, GLuint v0, GLuint v1, GLuint v2	glUniform3uiEXT
+void	uniform4ui_EXT	GLint location, GLuint v0, GLuint v1, GLuint v2, GLuint v3	glUniform4uiEXT
+void	uniform1uiv_EXT	GLint location, GLsizei count, const GLuint *value	glUniform1uivEXT
+void	uniform2uiv_EXT	GLint location, GLsizei count, const GLuint *value	glUniform2uivEXT
+void	uniform3uiv_EXT	GLint location, GLsizei count, const GLuint *value	glUniform3uivEXT
+void	uniform4uiv_EXT	GLint location, GLsizei count, const GLuint *value	glUniform4uivEXT
+void	get_uniformuiv_EXT	GLuint program, GLint location, GLuint *params	glGetUniformuivEXT
+void	bind_frag_data_location_EXT	GLuint program, GLuint colorNumber, const GLchar *name	glBindFragDataLocationEXT
+GLint	get_frag_data_location_EXT	GLuint program, const GLchar *name	glGetFragDataLocationEXT
+void	color_mask_indexed_EXT	GLuint index, GLboolean r, GLboolean g, GLboolean b, GLboolean a	glColorMaskIndexedEXT
+void	enable_indexed_EXT	GLenum target, GLuint index	glEnableIndexedEXT
+void	disable_indexed_EXT	GLenum target, GLuint index	glDisableIndexedEXT
+GLboolean	is_enabled_indexed_EXT	GLenum target, GLuint index	glIsEnabledIndexedEXT
+void	uniform_matrix2x3fv	GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glUniformMatrix2x3fv
+void	uniform_matrix3x2fv	GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glUniformMatrix3x2fv
+void	uniform_matrix2x4fv	GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glUniformMatrix2x4fv
+void	uniform_matrix4x2fv	GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glUniformMatrix4x2fv
+void	uniform_matrix3x4fv	GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glUniformMatrix3x4fv
+void	uniform_matrix4x3fv	GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glUniformMatrix4x3fv
+void	blit_framebuffer_EXT	GLint srcX0, GLint srcY0, GLint srcX1, GLint srcY1, GLint dstX0, GLint dstY0, GLint dstX1, GLint dstY1, GLbitfield mask, GLenum filter	glBlitFramebufferEXT glBlitFramebuffer
+void	renderbuffer_storage_multisample_EXT	GLenum target, GLsizei samples, GLenum internalformat, GLsizei width, GLsizei height	glRenderbufferStorageMultisampleEXT glRenderbufferStorageMultisample
+void	begin_conditional_render_NV	GLuint id, GLenum mode	glBeginConditionalRenderNV
+void	end_conditional_render_NV		glEndConditionalRenderNV
+void	get_attached_shaders	GLuint program, GLsizei maxCount, GLsizei *count, GLuint *shaders	glGetAttachedShaders
+void	provoking_vertex_EXT	GLenum mode	glProvokingVertexEXT glProvokingVertex
+void	vertex_attrib_divisor	GLuint index, GLuint divisor	glVertexAttribDivisor glVertexAttribDivisorARB
+void	draw_arrays_instanced	GLenum mode, GLint first, GLsizei count, GLsizei instancecount	glDrawArraysInstanced glDrawArraysInstancedARB
+void	draw_elements_instanced	GLenum mode, GLsizei count, GLenum type, const GLvoid *indices, GLsizei instancecount	glDrawElementsInstanced glDrawElementsInstancedARB
+void	draw_elements_base_vertex	GLenum mode, GLsizei count, GLenum type, const GLvoid *indices, GLint base_vertex	glDrawElementsBaseVertex
+void	draw_range_elements_base_vertex	GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, const GLvoid *indices, GLint base_vertex	glDrawRangeElementsBaseVertex
+void	draw_elements_instanced_base_vertex	GLenum mode, GLsizei count, GLenum type, const GLvoid *indices, GLsizei instancecount, GLint base_vertex	glDrawElementsInstancedBaseVertex
+void	multi_draw_elements_base_vertex	GLenum mode, const GLsizei *count, GLenum type, const GLvoid* const *indices, GLsizei drawcount, const GLint *base_vertex	glMultiDrawElementsBaseVertex
+void	bind_vertex_array_ARB	GLuint array	glBindVertexArray
+void	delete_vertex_arrays_ARB	GLsizei n, const GLuint *arrays	glDeleteVertexArrays
+void	gen_vertex_arrays_ARB	GLsizei n, GLuint *arrays	glGenVertexArrays
+GLboolean	is_vertex_array_ARB	GLuint array	glIsVertexArray
+void	point_size_pointer	GLenum type, GLsizei stride, const GLvoid *pointer	glPointSizePointerAPPLE
+void	vertex_point_sizef_APPLE	GLfloat size	glVertexPointSizefAPPLE
+void	clear_bufferiv	GLenum buffer, GLint drawbuffer, const GLint *value	glClearBufferiv
+void	clear_bufferuiv	GLenum buffer, GLint drawbuffer, const GLuint *value	glClearBufferuiv
+void	clear_bufferfv	GLenum buffer, GLint drawbuffer, const GLfloat *value	glClearBufferfv
+void	clear_bufferfi	GLenum buffer, GLint drawbuffer, GLfloat depth, GLint stencil	glClearBufferfi
+const GLubyte*	get_stringi	GLenum name, GLuint index	glGetStringi
+GLsync	fence_sync	GLenum condition, GLbitfield flags	glFenceSync
+GLboolean	is_sync	GLsync sync	glIsSync
+void	delete_sync	GLsync sync	glDeleteSync
+GLenum	client_wait_sync	GLsync sync, GLbitfield flags, GLuint64 timeout	glClientWaitSync
+void	wait_sync	GLsync sync, GLbitfield flags, GLuint64 timeout	glWaitSync
+void	get_integer64v_sync	GLenum pname, GLint64 *params	glGetInteger64v
+void	get_synciv	GLsync sync, GLenum pname, GLsizei bufSize, GLsizei *length, GLint *values	glGetSynciv
+void	tex_image2D_multisample	GLenum target, GLsizei samples, GLint internalformat, GLsizei width, GLsizei height, GLboolean fixedsamplelocations	glTexImage2DMultisample
+void	tex_image3D_multisample	GLenum target, GLsizei samples, GLint internalformat, GLsizei width, GLsizei height, GLsizei depth, GLboolean fixedsamplelocations	glTexImage3DMultisample
+void	get_multisamplefv	GLenum pname, GLuint index, GLfloat *val	glGetMultisamplefv
+void	sample_maski	GLuint index, GLbitfield mask	glSampleMaski
+void	tex_buffer	GLenum target, GLenum internalformat, GLuint buffer	glTexBuffer
+void	copy_buffer_sub_data	GLenum readtarget, GLenum writetarget, GLintptr readoffset, GLintptr writeoffset, GLsizeiptr size	glCopyBufferSubData
+void	primitive_restart_index	GLuint index	glPrimitiveRestartIndex
+void	get_query_objecti64v	GLuint id, GLenum pname, GLint64EXT *params	glGetQueryObjecti64v glGetQueryObjecti64vEXT
+void	get_query_objectui64v	GLuint id, GLenum pname, GLuint64EXT *params	glGetQueryObjectui64v glGetQueryObjectui64vEXT
+GLvoid *	map_buffer_range	GLenum target, GLintptr offset, GLsizeiptr length, GLenum access	glMapBufferRange
+void	flush_mapped_buffer_range	GLenum target, GLintptr offset, GLsizeiptr length	glFlushMappedBufferRange
+void	query_counter	GLuint id, GLenum target	glQueryCounter
+void	get_integer64i_v	GLenum target, GLuint index, GLint64 *data	glGetInteger64i_v
+void	get_buffer_parameteri64v	GLenum target, GLenum pname, GLint64 *params	glGetBufferParameteri64v
+void	gen_samplers	GLsizei count, GLuint *samplers	glGenSamplers
+void	delete_samplers	GLsizei count, const GLuint *samplers	glDeleteSamplers
+GLboolean	is_sampler	GLuint sampler	glIsSampler
+void	bind_sampler	GLuint unit, GLuint sampler	glBindSampler
+void	sampler_parameteri	GLuint sampler, GLenum pname, GLint param	glSamplerParameteri
+void	sampler_parameteriv	GLuint sampler, GLenum pname, const GLint *param	glSamplerParameteriv
+void	sampler_parameterf	GLuint sampler, GLenum pname, GLfloat param	glSamplerParameterf
+void	sampler_parameterfv	GLuint sampler, GLenum pname, const GLfloat *param	glSamplerParameterfv
+void	sampler_parameterIiv	GLuint sampler, GLenum pname, const GLint *param	glSamplerParameterIiv
+void	sampler_parameterIuiv	GLuint sampler, GLenum pname, const GLuint *param	glSamplerParameterIuiv
+void	get_sampler_parameteriv	GLuint sampler, GLenum pname, GLint *params	glGetSamplerParameteriv
+void	get_sampler_parameterfv	GLuint sampler, GLenum pname, GLfloat *params	glGetSamplerParameterfv
+void	get_sampler_parameterIiv	GLuint sampler, GLenum pname, GLint *params	glGetSamplerParameterIiv
+void	get_sampler_parameterIuiv	GLuint sampler, GLenum pname, GLuint *params	glGetSamplerParameterIuiv
+void	label_object_EXT	GLenum type, GLuint object, GLsizei length, const GLchar *label	glLabelObjectEXT
+void	get_object_label_EXT	GLenum type, GLuint object, GLsizei bufSize, GLsizei *length, GLchar *label	glGetObjectLabelEXT
+void	insert_event_marker_EXT	GLsizei length, const GLchar *marker	glInsertEventMarkerEXT
+void	push_group_marker_EXT	GLsizei length, const GLchar *marker	glPushGroupMarkerEXT
+void	pop_group_marker_EXT		glPopGroupMarkerEXT
+void	use_program_stages	GLuint pipeline, GLbitfield stages, GLuint program	glUseProgramStages
+void	active_shader_program	GLuint pipeline, GLuint program	glActiveShaderProgram
+GLuint	create_shader_programv	GLenum type, GLsizei count, const GLchar* const *strings	glCreateShaderProgramv
+void	bind_program_pipeline	GLuint pipeline	glBindProgramPipeline
+void	delete_program_pipelines	GLsizei n, const GLuint *pipelines	glDeleteProgramPipelines
+void	gen_program_pipelines	GLsizei n, GLuint *pipelines	glGenProgramPipelines
+GLboolean	is_program_pipeline	GLuint pipeline	glIsProgramPipeline
+void	get_program_pipelineiv	GLuint pipeline, GLenum pname, GLint *params	glGetProgramPipelineiv
+void	validate_program_pipeline	GLuint pipeline	glValidateProgramPipeline
+void	get_program_pipeline_info_log	GLuint pipeline, GLsizei bufSize, GLsizei *length, GLchar *infoLog	glGetProgramPipelineInfoLog
+void	program_uniform1i	GLuint program, GLint location, GLint x	glProgramUniform1i
+void	program_uniform2i	GLuint program, GLint location, GLint x, GLint y	glProgramUniform2i
+void	program_uniform3i	GLuint program, GLint location, GLint x, GLint y, GLint z	glProgramUniform3i
+void	program_uniform4i	GLuint program, GLint location, GLint x, GLint y, GLint z, GLint w	glProgramUniform4i
+void	program_uniform1f	GLuint program, GLint location, GLfloat x	glProgramUniform1f
+void	program_uniform2f	GLuint program, GLint location, GLfloat x, GLfloat y	glProgramUniform2f
+void	program_uniform3f	GLuint program, GLint location, GLfloat x, GLfloat y, GLfloat z	glProgramUniform3f
+void	program_uniform4f	GLuint program, GLint location, GLfloat x, GLfloat y, GLfloat z, GLfloat w	glProgramUniform4f
+void	program_uniform1iv	GLuint program, GLint location, GLsizei count, const GLint *value	glProgramUniform1iv
+void	program_uniform2iv	GLuint program, GLint location, GLsizei count, const GLint *value	glProgramUniform2iv
+void	program_uniform3iv	GLuint program, GLint location, GLsizei count, const GLint *value	glProgramUniform3iv
+void	program_uniform4iv	GLuint program, GLint location, GLsizei count, const GLint *value	glProgramUniform4iv
+void	program_uniform1fv	GLuint program, GLint location, GLsizei count, const GLfloat *value	glProgramUniform1fv
+void	program_uniform2fv	GLuint program, GLint location, GLsizei count, const GLfloat *value	glProgramUniform2fv
+void	program_uniform3fv	GLuint program, GLint location, GLsizei count, const GLfloat *value	glProgramUniform3fv
+void	program_uniform4fv	GLuint program, GLint location, GLsizei count, const GLfloat *value	glProgramUniform4fv
+void	program_uniform_matrix2fv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glProgramUniformMatrix2fv
+void	program_uniform_matrix3fv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glProgramUniformMatrix3fv
+void	program_uniform_matrix4fv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glProgramUniformMatrix4fv
+void	program_uniform1ui	GLuint program, GLint location, GLuint x	glProgramUniform1ui
+void	program_uniform2ui	GLuint program, GLint location, GLuint x, GLuint y	glProgramUniform2ui
+void	program_uniform3ui	GLuint program, GLint location, GLuint x, GLuint y, GLuint z	glProgramUniform3ui
+void	program_uniform4ui	GLuint program, GLint location, GLuint x, GLuint y, GLuint z, GLuint w	glProgramUniform4ui
+void	program_uniform1uiv	GLuint program, GLint location, GLsizei count, const GLuint *value	glProgramUniform1uiv
+void	program_uniform2uiv	GLuint program, GLint location, GLsizei count, const GLuint *value	glProgramUniform2uiv
+void	program_uniform3uiv	GLuint program, GLint location, GLsizei count, const GLuint *value	glProgramUniform3uiv
+void	program_uniform4uiv	GLuint program, GLint location, GLsizei count, const GLuint *value	glProgramUniform4uiv
+void	program_uniform_matrix2x3fv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glProgramUniformMatrix2x3fv
+void	program_uniform_matrix3x2fv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glProgramUniformMatrix3x2fv
+void	program_uniform_matrix2x4fv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glProgramUniformMatrix2x4fv
+void	program_uniform_matrix4x2fv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glProgramUniformMatrix4x2fv
+void	program_uniform_matrix3x4fv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glProgramUniformMatrix3x4fv
+void	program_uniform_matrix4x3fv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value	glProgramUniformMatrix4x3fv
+void	bind_frag_data_location_indexed	GLuint program, GLuint colorNumber, GLuint index, const GLchar *name	glBindFragDataLocationIndexed
+GLint	get_frag_data_index	GLuint program, const GLchar *name	glGetFragDataIndex
+void	blend_func_i	GLuint buf, GLenum src, GLenum dst	glBlendFunci
+void	blend_func_separate_i	GLuint buf, GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha	glBlendFuncSeparatei
+void	blend_equation_i	GLuint buf, GLenum mode	glBlendEquationi
+void	blend_equation_separate_i	GLuint buf, GLenum modeRGB, GLenum modeAlpha	glBlendEquationSeparatei
+void	named_string_ARB	GLenum type, GLint namelen, const GLchar *name, GLint stringlen, const GLchar *string	glNamedStringARB
+void	delete_named_string_ARB	GLint namelen, const GLchar *name	glDeleteNamedStringARB
+void	compile_shader_include_ARB	GLuint shader, GLsizei count, const GLchar* const *path, const GLint *length	glCompileShaderIncludeARB
+GLboolean	is_named_string_ARB	GLint namelen, const GLchar *name	glIsNamedStringARB
+void	get_named_string_ARB	GLint namelen, const GLchar *name, GLsizei bufSize, GLint *stringlen, GLchar *string	glGetNamedStringARB
+void	get_named_string_iv_ARB	GLint namelen, const GLchar *name, GLenum pname, GLint *params	glGetNamedStringivARB
+void	release_shader_compiler		glReleaseShaderCompiler
+void	shader_binary	GLint n, GLuint *shaders, GLenum binaryformat, const GLvoid *binary, GLint length	glShaderBinary
+void	get_shader_precision_format	GLenum shadertype, GLenum precisiontype, GLint *range, GLint *precision	glGetShaderPrecisionFormat
+void	depth_rangef	GLclampf zNear, GLclampf zFar	glDepthRangef
+void	clear_depthf	GLclampf depth	glClearDepthf
+void	vertex_attribP1ui	GLuint index, GLenum type, GLboolean normalized, GLuint value	glVertexAttribP1ui
+void	vertex_attribP2ui	GLuint index, GLenum type, GLboolean normalized, GLuint value	glVertexAttribP2ui
+void	vertex_attribP3ui	GLuint index, GLenum type, GLboolean normalized, GLuint value	glVertexAttribP3ui
+void	vertex_attribP4ui	GLuint index, GLenum type, GLboolean normalized, GLuint value	glVertexAttribP4ui
+void	vertex_attribP1uiv	GLuint index, GLenum type, GLboolean normalized, const GLuint *value	glVertexAttribP1uiv
+void	vertex_attribP2uiv	GLuint index, GLenum type, GLboolean normalized, const GLuint *value	glVertexAttribP2uiv
+void	vertex_attribP3uiv	GLuint index, GLenum type, GLboolean normalized, const GLuint *value	glVertexAttribP3uiv
+void	vertex_attribP4uiv	GLuint index, GLenum type, GLboolean normalized, const GLuint *value	glVertexAttribP4uiv
+void	get_program_binary	GLuint program, GLsizei bufSize, GLsizei *length, GLenum *binaryFormat, GLvoid *binary	glGetProgramBinary
+void	program_binary	GLuint program, GLenum binaryFormat, const GLvoid *binary, GLsizei length	glProgramBinary
+void	min_sample_shading	GLclampf value	glMinSampleShading
+void	viewport_arrayv	GLuint first, GLsizei count, const GLfloat * v	glViewportArrayv
+void	viewport_indexedf	GLuint index, GLfloat x, GLfloat y, GLfloat w, GLfloat h	glViewportIndexedf
+void	viewport_indexedfv	GLuint index, const GLfloat * v	glViewportIndexedfv
+void	scissor_arrayv	GLuint first, GLsizei count, const GLint * v	glScissorArrayv
+void	scissor_indexed	GLuint index, GLint left, GLint bottom, GLsizei width, GLsizei height	glScissorIndexed
+void	scissor_indexedv	GLuint index, const GLint * v	glScissorIndexedv
+void	depth_range_arrayv	GLuint first, GLsizei count, const GLclampd * v	glDepthRangeArrayv
+void	depth_range_indexed	GLuint index, GLclampd n, GLclampd f	glDepthRangeIndexed
+void	get_floati_v	GLenum target, GLuint index, GLfloat *data	glGetFloati_v
+void	get_doublei_v	GLenum target, GLuint index, GLdouble *data	glGetDoublei_v
+void	draw_arrays_indirect	GLenum mode, const GLvoid *indirect	glDrawArraysIndirect
+void	draw_elements_indirect	GLenum mode, GLenum type, const GLvoid *indirect	glDrawElementsIndirect
+void	patch_parameteri	GLenum pname, GLint value	glPatchParameteri
+void	patch_parameterfv	GLenum pname, const GLfloat* values	glPatchParameterfv
+void	bind_transform_feedback	GLenum target, GLuint name	glBindTransformFeedback
+void	gen_transform_feedbacks	GLsizei n, GLuint* ids	glGenTransformFeedbacks
+void	delete_transform_feedbacks	GLsizei n, const GLuint* ids	glDeleteTransformFeedbacks
+void	pause_transform_feedback		glPauseTransformFeedback
+void	resume_transform_feedback		glResumeTransformFeedback
+GLboolean	is_transform_feedback	GLuint name	glIsTransformFeedback
+void	draw_transform_feedback	GLenum mode, GLuint name	glDrawTransformFeedback
+void	begin_query_indexed	GLenum target, GLuint index, GLuint id	glBeginQueryIndexed
+void	end_query_indexed	GLenum target, GLuint index	glEndQueryIndexed
+void	get_query_indexediv	GLenum target, GLuint index, GLenum pname, GLint *params	glGetQueryIndexediv
+void	draw_transform_feedback_stream	GLenum mode, GLuint name, GLuint stream	glDrawTransformFeedbackStream
+void	program_uniform1d	GLuint program, GLint location, GLdouble x	glProgramUniform1d
+void	program_uniform2d	GLuint program, GLint location, GLdouble x, GLdouble y	glProgramUniform2d
+void	program_uniform3d	GLuint program, GLint location, GLdouble x, GLdouble y, GLdouble z	glProgramUniform3d
+void	program_uniform4d	GLuint program, GLint location, GLdouble x, GLdouble y, GLdouble z, GLdouble w	glProgramUniform4d
+void	program_uniform1dv	GLuint program, GLint location, GLsizei count, const GLdouble *value	glProgramUniform1dv
+void	program_uniform2dv	GLuint program, GLint location, GLsizei count, const GLdouble *value	glProgramUniform2dv
+void	program_uniform3dv	GLuint program, GLint location, GLsizei count, const GLdouble *value	glProgramUniform3dv
+void	program_uniform4dv	GLuint program, GLint location, GLsizei count, const GLdouble *value	glProgramUniform4dv
+void	program_uniform_matrix2dv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glProgramUniformMatrix2dv
+void	program_uniform_matrix3dv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glProgramUniformMatrix3dv
+void	program_uniform_matrix4dv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glProgramUniformMatrix4dv
+void	program_uniform_matrix2x3dv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glProgramUniformMatrix2x3dv
+void	program_uniform_matrix3x2dv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glProgramUniformMatrix3x2dv
+void	program_uniform_matrix2x4dv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glProgramUniformMatrix2x4dv
+void	program_uniform_matrix4x2dv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glProgramUniformMatrix4x2dv
+void	program_uniform_matrix3x4dv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glProgramUniformMatrix3x4dv
+void	program_uniform_matrix4x3dv	GLuint program, GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glProgramUniformMatrix4x3dv
+void	uniform1d	GLint location, GLdouble x	glUniform1d
+void	uniform2d	GLint location, GLdouble x, GLdouble y	glUniform2d
+void	uniform3d	GLint location, GLdouble x, GLdouble y, GLdouble z	glUniform3d
+void	uniform4d	GLint location, GLdouble x, GLdouble y, GLdouble z, GLdouble w	glUniform4d
+void	uniform1dv	GLint location, GLsizei count, const GLdouble *value	glUniform1dv
+void	uniform2dv	GLint location, GLsizei count, const GLdouble *value	glUniform2dv
+void	uniform3dv	GLint location, GLsizei count, const GLdouble *value	glUniform3dv
+void	uniform4dv	GLint location, GLsizei count, const GLdouble *value	glUniform4dv
+void	uniform_matrix2dv	GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glUniformMatrix2dv
+void	uniform_matrix3dv	GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glUniformMatrix3dv
+void	uniform_matrix4dv	GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glUniformMatrix4dv
+void	uniform_matrix2x3dv	GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glUniformMatrix2x3dv
+void	uniform_matrix3x2dv	GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glUniformMatrix3x2dv
+void	uniform_matrix2x4dv	GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glUniformMatrix2x4dv
+void	uniform_matrix4x2dv	GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glUniformMatrix4x2dv
+void	uniform_matrix3x4dv	GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glUniformMatrix3x4dv
+void	uniform_matrix4x3dv	GLint location, GLsizei count, GLboolean transpose, const GLdouble *value	glUniformMatrix4x3dv
+void	get_uniformdv	GLuint program_obj, GLint location, GLdouble *params	glGetUniformdv
+void	vertex_attribl1d	GLuint index, GLdouble x	glVertexAttribL1d
+void	vertex_attribl2d	GLuint index, GLdouble x, GLdouble y	glVertexAttribL2d
+void	vertex_attribl3d	GLuint index, GLdouble x, GLdouble y, GLdouble z	glVertexAttribL3d
+void	vertex_attribl4d	GLuint index, GLdouble x, GLdouble y, GLdouble z, GLdouble w	glVertexAttribL4d
+void	vertex_attribl1dv	GLuint index, const GLdouble *v	glVertexAttribL1dv
+void	vertex_attribl2dv	GLuint index, const GLdouble *v	glVertexAttribL2dv
+void	vertex_attribl3dv	GLuint index, const GLdouble *v	glVertexAttribL3dv
+void	vertex_attribl4dv	GLuint index, const GLdouble *v	glVertexAttribL4dv
+void	vertex_attrib_lpointer	GLuint index, GLint size, GLenum type, GLsizei stride, const void *pointer	glVertexAttribLPointer
+void	get_vertex_attrib_ldv	GLuint index, GLenum pname, GLdouble *params	glGetVertexAttribLdv
+GLint	get_subroutine_uniform_location	GLuint program, GLenum shadertype, const GLchar *name	glGetSubroutineUniformLocation
+GLuint	get_subroutine_index	GLuint program, GLenum shadertype, const GLchar *name	glGetSubroutineIndex
+void	get_active_subroutine_uniformiv	GLuint program, GLenum shadertype, GLuint index, GLenum pname, GLint *values	glGetActiveSubroutineUniformiv
+void	get_active_subroutine_uniform_name	GLuint program, GLenum shadertype, GLuint index, GLsizei bufsize, GLsizei *length, GLchar *name	glGetActiveSubroutineUniformName
+void	get_active_subroutine_name	GLuint program, GLenum shadertype, GLuint index, GLsizei bufsize, GLsizei *length, GLchar *name	glGetActiveSubroutineName
+void	uniform_subroutinesuiv	GLenum shadertype, GLsizei count, const GLuint *indices	glUniformSubroutinesuiv
+void	get_uniform_subroutineuiv	GLenum shadertype, GLint location, GLuint *params	glGetUniformSubroutineuiv
+void	get_program_stageiv	GLuint program, GLenum shadertype, GLenum pname, GLint *values	glGetProgramStageiv
+void	get_internal_formativ	GLenum target, GLenum internalformat, GLenum pname, GLsizei bufSize, GLint* params	glGetInternalformativ
+void	tex_storage1D	GLenum target, GLsizei levels, GLenum internalformat, GLsizei width	glTexStorage1D
+void	tex_storage2D	GLenum target, GLsizei levels, GLenum internalformat, GLsizei width, GLsizei height	glTexStorage2D
+void	tex_storage3D	GLenum target, GLsizei levels, GLenum internalformat, GLsizei width, GLsizei height, GLsizei depth	glTexStorage3D
+void	label_object_with_responsible_process_APPLE	GLenum type, GLuint name, GLint pid	glLabelObjectWithResponsibleProcessAPPLE
+void	texture_barrier_NV		glTextureBarrierNV

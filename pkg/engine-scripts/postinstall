@@ -1,0 +1,7 @@
+#!/bin/sh
+# The mark tells uninstall.sh to turn library validation back on.
+PREFERENCES="$3/Library/Preferences/com.apple.security.libraryvalidation"
+[ "$(defaults read "$PREFERENCES" DisableLibraryValidation 2>/dev/null)" = 1 ] && exit 0
+defaults write "$PREFERENCES" DisableLibraryValidation -bool true
+mkdir -p "$3/Library/Application Support/macgl"
+touch "$3/Library/Application Support/macgl/library-validation"

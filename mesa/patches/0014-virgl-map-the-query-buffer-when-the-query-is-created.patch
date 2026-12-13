@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Sun, 29 Nov 2026 10:51:48 +0100
+Subject: [PATCH] virgl: map the query buffer when the query is created
+
+A map failure in virgl_end_query left the host query active and put
+the host context in error for good.
+---
+ src/gallium/drivers/virgl/virgl_query.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/src/gallium/drivers/virgl/virgl_query.c b/src/gallium/drivers/virgl/virgl_query.c
+index 99d3378f3d7..28e313790d0 100644
+--- a/src/gallium/drivers/virgl/virgl_query.c
++++ b/src/gallium/drivers/virgl/virgl_query.c
+@@ -95,6 +95,7 @@ static void virgl_render_condition(struct pipe_context *ctx,
+ static struct pipe_query *virgl_create_query(struct pipe_context *ctx,
+                                             unsigned query_type, unsigned index)
+ {
++   struct virgl_screen *vs = virgl_screen(ctx->screen);
+    struct virgl_context *vctx = virgl_context(ctx);
+    struct virgl_query *query;
+ 
+@@ -110,6 +111,14 @@ static struct pipe_query *virgl_create_query(struct pipe_context *ctx,
+       return NULL;
+    }
+ 
++   /* virgl_end_query must not fail once the host query has begun, or it
++    * stays active on the host: map the result buffer here. */
++   if (!vs->vws->resource_map(vs->vws, query->buf->hw_res)) {
++      pipe_resource_reference((struct pipe_resource **)&query->buf, NULL);
++      FREE(query);
++      return NULL;
++   }
++
+    query->handle = virgl_object_assign_handle();
+    query->result_size = (query_type == PIPE_QUERY_TIMESTAMP ||
+                          query_type == PIPE_QUERY_TIME_ELAPSED) ? 8 : 4;

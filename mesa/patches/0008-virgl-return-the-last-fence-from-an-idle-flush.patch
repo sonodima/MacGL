@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Fri, 27 Nov 2026 10:37:06 +0100
+Subject: [PATCH] virgl: return the last fence from an idle flush
+
+An idle flush submitted an empty command buffer to mint a fence, so a
+client polling a fence never saw it signaled. Return the last
+submission's fence instead, as radeonsi does.
+---
+ src/gallium/drivers/virgl/virgl_context.c | 16 +++++++++++++---
+ src/gallium/drivers/virgl/virgl_context.h |  1 +
+ 2 files changed, 14 insertions(+), 3 deletions(-)
+
+diff --git a/src/gallium/drivers/virgl/virgl_context.c b/src/gallium/drivers/virgl/virgl_context.c
+index cf0f9246ebe..b66e01a4ffa 100644
+--- a/src/gallium/drivers/virgl/virgl_context.c
++++ b/src/gallium/drivers/virgl/virgl_context.c
+@@ -1021,12 +1021,17 @@ void virgl_flush_eq(struct virgl_context *ctx, void *closure,
+ 		    struct pipe_fence_handle **fence)
+ {
+    struct virgl_screen *rs = virgl_screen(ctx->base.screen);
++   struct pipe_fence_handle *submitted = NULL;
+ 
+-   /* skip empty cbuf */
++   /* An empty cbuf is not submitted: its fence is the last submission's. A new fence on every call would never
++    * look signaled to a client that polls one. */
+    if (ctx->cbuf->cdw == ctx->cbuf_initial_cdw &&
+        ctx->queue.num_dwords == 0 &&
+-       !fence)
++       (!fence || ctx->last_fence)) {
++      if (fence)
++         rs->vws->fence_reference(rs->vws, fence, ctx->last_fence);
+       return;
++   }
+ 
+    if (ctx->num_draws)
+       u_upload_unmap(ctx->uploader);
+@@ -1036,7 +1041,11 @@ void virgl_flush_eq(struct virgl_context *ctx, void *closure,
+ 
+    virgl_transfer_queue_clear(&ctx->queue, ctx->cbuf);
+ 
+-   virgl_submit_cmd(rs->vws, ctx->cbuf, fence);
++   virgl_submit_cmd(rs->vws, ctx->cbuf, &submitted);
++   rs->vws->fence_reference(rs->vws, &ctx->last_fence, submitted);
++   if (fence)
++      rs->vws->fence_reference(rs->vws, fence, submitted);
++   rs->vws->fence_reference(rs->vws, &submitted, NULL);
+ 
+    /* Reserve some space for transfers. */
+    if (ctx->encoded_transfers)
+@@ -1551,6 +1560,7 @@ virgl_context_destroy( struct pipe_context *ctx )
+       pipe_resource_reference(&vctx->atomic_buffers[i].buffer, NULL);
+    }
+ 
++   rs->vws->fence_reference(rs->vws, &vctx->last_fence, NULL);
+    rs->vws->cmd_buf_destroy(vctx->cbuf);
+    if (vctx->uploader)
+       u_upload_destroy(vctx->uploader);
+diff --git a/src/gallium/drivers/virgl/virgl_context.h b/src/gallium/drivers/virgl/virgl_context.h
+index cf8018c4852..8a74d083bbe 100644
+--- a/src/gallium/drivers/virgl/virgl_context.h
++++ b/src/gallium/drivers/virgl/virgl_context.h
+@@ -79,6 +79,7 @@ struct virgl_context {
+    struct pipe_context base;
+    struct virgl_cmd_buf *cbuf;
+    unsigned cbuf_initial_cdw;
++   struct pipe_fence_handle *last_fence;
+ 
+    struct virgl_shader_binding_state shader_bindings[PIPE_SHADER_TYPES];
+    struct pipe_shader_buffer atomic_buffers[PIPE_MAX_HW_ATOMIC_BUFFERS];

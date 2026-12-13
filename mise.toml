@@ -1,0 +1,89 @@
+[tools]
+python = "3.12"
+ninja = "1.13.2"
+
+[env]
+_.python.venv = { path = "build/venv", create = true }
+
+[tasks.setup]
+description = "Meson and the Mako module Mesa's generators need"
+run = "pip install --quiet --disable-pip-version-check meson==1.12.1 mako"
+
+[tasks.sdk]
+description = "Extract the 10.6 SDK, which everything is built against, from the Xcode 4.2 image given"
+run = "toolchain/extract-sdk.sh"
+
+[tasks.toolchain]
+description = "ld64-711 and the static runtime for the 10.6 SDK"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+[ -x work/toolchain/bin/ld ] || toolchain/build-ld64.sh
+for arch in x86_64 i386; do
+  [ work/toolchain/10.6/$arch/lib/libmacgl_compat.a -nt toolchain/compat.c ] || toolchain/build-runtime.sh $arch
+done
+"""
+
+[tasks.mesa]
+description = "Mesa 21.3.9 with mesa/patches, in mesa/src"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+src=mesa/src
+patches=$(cat mesa/patches/*.patch | shasum)
+[ "$(cat $src/.patched 2>/dev/null)" != "$patches" ] || exit 0
+if [ -d $src/.git ]; then
+  # Restoring through git gives reverted files a new mtime, so ninja rebuilds them.
+  git -C $src checkout --quiet -- .
+  git -C $src clean -fdq
+else
+  tarball=build/dl/mesa-21.3.9.tar.xz
+  mkdir -p build/dl $src
+  [ -f $tarball ] || curl -fsSL -o $tarball https://archive.mesa3d.org/older-versions/21.x/mesa-21.3.9.tar.xz
+  echo "91fe6f20339884e37a7c47bfba42fb1cd397512c9ed5ad423de369f047cd8b5c  $tarball" | shasum -a 256 -c --quiet
+  tar -xJf $tarball -C $src --strip-components 1
+  git -C $src init --quiet
+  git -C $src add -A
+  git -C $src -c user.name=mesa -c user.email=mesa@localhost commit --quiet -m "mesa 21.3.9 release tarball"
+fi
+for patch in mesa/patches/*.patch; do git -C $src apply "$PWD/$patch"; done
+echo "$patches" > $src/.patched
+"""
+
+[tasks.build]
+description = "The installer for every release, build/macgl/macgl.pkg"
+depends = ["setup", "mesa"]
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+cross=toolchain/cross
+[ -d work/sdk/10.6 ] || { echo "missing SDK: run mise run sdk <Xcode 4.2 image>" >&2; exit 1; }
+mise run -q toolchain
+for arch in x86_64 i386; do
+  for part in mesa kext; do
+    dir=build/$part-$arch
+    [ $part = mesa ] && src=mesa/src || src=kext
+    # Meson reads the options in cross files only when it sets up a build directory.
+    if [ ! -f $dir/.cross ] || [ -n "$(find $cross -newer $dir/.cross)" ]; then
+      rm -rf $dir
+      meson setup $dir $src --cross-file $cross/$arch.ini --cross-file $cross/macos.ini --cross-file $cross/$part.ini
+      touch $dir/.cross
+    fi
+    meson compile -C $dir
+  done
+done
+pkg/build-pkg.sh
+"""
+
+[tasks.release]
+description = "Build build/macgl/macgl.pkg and publish it as the GitHub release of the kext version, at HEAD"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+[ -z "$(git status --porcelain)" ] || { echo "commit the changes first" >&2; exit 1; }
+git fetch -q origin main
+git merge-base --is-ancestor HEAD origin/main || { echo "push HEAD first" >&2; exit 1; }
+mise run -q build
+version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' kext/Info.plist)
+gh release create v$version build/macgl/macgl.pkg --target $(git rev-parse HEAD) --title "MacGL $version" --generate-notes
+"""

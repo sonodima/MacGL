@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Fri, 27 Nov 2026 17:55:13 +0100
+Subject: [PATCH] virgl: count gl_position in the varying limit
+
+The host's vertex output limit includes gl_Position.
+---
+ src/gallium/drivers/virgl/virgl_screen.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/gallium/drivers/virgl/virgl_screen.c b/src/gallium/drivers/virgl/virgl_screen.c
+index aa4f39bb292..46fd93fd544 100644
+--- a/src/gallium/drivers/virgl/virgl_screen.c
++++ b/src/gallium/drivers/virgl/virgl_screen.c
+@@ -293,7 +293,8 @@ virgl_get_param(struct pipe_screen *screen, enum pipe_cap param)
+    case PIPE_CAP_MAX_VARYINGS:
+       if (vscreen->caps.caps.v1.glsl_level < 150)
+          return vscreen->caps.caps.v2.max_vertex_attribs;
+-      return 32;
++      /* The host's vertex outputs include gl_Position: NVIDIA has 128 output but only 124 varying components. */
++      return MIN2(vscreen->caps.caps.v2.max_vertex_outputs - 1, 32);
+    case PIPE_CAP_FAKE_SW_MSAA:
+       /* If the host supports only one sample (e.g., if it is using softpipe),
+        * fake multisampling to able to advertise higher GL versions. */

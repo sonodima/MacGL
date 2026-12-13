@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Sun, 13 Dec 2026 09:22:36 +0100
+Subject: [PATCH] st: keep BGRA texel data in its own layout for 8-bit RGB(A)
+
+Sized GL_RGBA8 and GL_RGB8 given as GL_BGRA bytes were stored as RGBA
+or RGBX, so every upload swizzled each texel on the CPU. Core
+Animation on macOS uploads every layer that way: a live window resize
+in Notes spent most of WindowServer's GLEngine time in convert_ubyte.
+Pick B8G8R8A8 or B8G8R8X8 when the driver supports it (same precision),
+and let BGRA data fill B8G8R8X8 by copy, since X holds nothing.
+---
+ src/mesa/main/texstore.c           | 6 +++++-
+ src/mesa/state_tracker/st_format.c | 11 +++++++++++
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/src/mesa/main/texstore.c b/src/mesa/main/texstore.c
+index 8e0d8e9..f0af275 100755
+--- a/src/mesa/main/texstore.c
++++ b/src/mesa/main/texstore.c
+@@ -868,7 +868,11 @@ _mesa_texstore_can_use_memcpy(struct gl_context *ctx,
+ 
+    /* The Mesa format must match the input format and type. */
+    if (!_mesa_format_matches_format_and_type(dstFormat, srcFormat, srcType,
+-                                             srcPacking->SwapBytes, NULL)) {
++                                             srcPacking->SwapBytes, NULL) &&
++       !(dstFormat == MESA_FORMAT_B8G8R8X8_UNORM &&
++         _mesa_format_matches_format_and_type(MESA_FORMAT_B8G8R8A8_UNORM,
++                                              srcFormat, srcType,
++                                              srcPacking->SwapBytes, NULL))) {
+       return GL_FALSE;
+    }
+ 
+diff --git a/src/mesa/state_tracker/st_format.c b/src/mesa/state_tracker/st_format.c
+index 692049c..f42d402 100644
+--- a/src/mesa/state_tracker/st_format.c
++++ b/src/mesa/state_tracker/st_format.c
+@@ -1142,6 +1142,17 @@ st_choose_format(struct st_context *st, GLenum internalFormat,
+       }
+    }
+ 
++   if ((internalFormat == GL_RGBA8 || internalFormat == GL_RGB8 ||
++        internalFormat == GL_RGB) && format == GL_BGRA &&
++       (type == GL_UNSIGNED_INT_8_8_8_8_REV || type == GL_UNSIGNED_BYTE) &&
++       !swap_bytes) {
++      pf = internalFormat == GL_RGBA8 ? PIPE_FORMAT_B8G8R8A8_UNORM
++                                      : PIPE_FORMAT_B8G8R8X8_UNORM;
++      if (screen->is_format_supported(screen, pf, target, sample_count,
++                                      storage_sample_count, bindings))
++         goto success;
++   }
++
+    /* For an unsized GL_RGB but a 2_10_10_10 type, try to pick one of the
+     * 2_10_10_10 formats.  This is important for
+     * GL_EXT_texture_type_2_10_10_10_EXT support, which says that these

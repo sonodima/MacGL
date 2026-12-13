@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Sat, 28 Nov 2026 16:03:34 +0100
+Subject: [PATCH] gallium: an unreferenced vertex buffer is empty
+
+Clears is_user_buffer with the buffer, as upstream b3133e25 does.
+---
+ src/gallium/auxiliary/util/u_inlines.h | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/gallium/auxiliary/util/u_inlines.h b/src/gallium/auxiliary/util/u_inlines.h
+index 1f1215c7ff0..47d24a67ee6 100644
+--- a/src/gallium/auxiliary/util/u_inlines.h
++++ b/src/gallium/auxiliary/util/u_inlines.h
+@@ -249,6 +249,8 @@ pipe_vertex_buffer_unreference(struct pipe_vertex_buffer *dst)
+       dst->buffer.user = NULL;
+    else
+       pipe_resource_reference(&dst->buffer.resource, NULL);
++   /* An empty slot: u_vbuf uploads any slot marked as a user buffer. */
++   dst->is_user_buffer = false;
+ }
+ 
+ static inline void

@@ -1,0 +1,592 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tommaso Dimatore <sonodimaa@icloud.com>
+Date: Thu, 26 Nov 2026 14:10:59 +0100
+Subject: [PATCH] mesa: add the apple extensions
+
+APPLE_vertex_array_object, APPLE_flush_buffer_range, APPLE_client_storage
+and the other Apple extensions OpenGL.framework exposes, where they need
+Mesa internals.
+---
+ .../glapi/gen/APPLE_vertex_array_object.xml   |  8 +-
+ src/mapi/glapi/gen/gl_API.xml                 | 12 ++-
+ src/mapi/glapi/gen/static_data.py             |  1 +
+ src/mesa/main/arrayobj.c                      | 28 ++++++-
+ src/mesa/main/arrayobj.h                      |  2 +
+ src/mesa/main/attrib.c                        | 32 +++++---
+ src/mesa/main/bufferobj.c                     | 81 +++++++++++++++++--
+ src/mesa/main/bufferobj.h                     |  7 ++
+ src/mesa/main/extensions_table.h              |  9 +++
+ src/mesa/main/format_unpack.h                 |  3 +-
+ src/mesa/main/framebuffer.c                   |  1 +
+ src/mesa/main/get.c                           |  2 +
+ src/mesa/main/get_hash_params.py              |  5 ++
+ src/mesa/main/glformats.c                     | 17 +++-
+ src/mesa/main/mtypes.h                        | 13 +++
+ src/mesa/main/pixelstore.c                    |  5 ++
+ src/mesa/main/varray.c                        |  3 +-
+ 17 files changed, 196 insertions(+), 33 deletions(-)
+
+diff --git a/src/mapi/glapi/gen/APPLE_vertex_array_object.xml b/src/mapi/glapi/gen/APPLE_vertex_array_object.xml
+index daf6990ea8a..329ac280710 100644
+--- a/src/mapi/glapi/gen/APPLE_vertex_array_object.xml
++++ b/src/mapi/glapi/gen/APPLE_vertex_array_object.xml
+@@ -5,21 +5,21 @@
+ <category name="GL_APPLE_vertex_array_object" number="273">
+     <enum name="VERTEX_ARRAY_BINDING_APPLE"               value="0x85B5"/>
+ 
+-    <function name="BindVertexArrayAPPLE" deprecated="3.1" exec="skip">
++    <function name="BindVertexArrayAPPLE" deprecated="3.1">
+         <param name="array" type="GLuint"/>
+     </function>
+ 
+-    <function name="DeleteVertexArraysAPPLE" exec="skip">
++    <function name="DeleteVertexArraysAPPLE" alias="DeleteVertexArrays">
+         <param name="n" type="GLsizei"/>
+ 	<param name="arrays" type="const GLuint *"/>
+     </function>
+ 
+-    <function name="GenVertexArraysAPPLE" deprecated="3.1" exec="skip">
++    <function name="GenVertexArraysAPPLE" alias="GenVertexArrays">
+         <param name="n" type="GLsizei"/>
+ 	<param name="arrays" type="GLuint *" count="n" output="true"/>
+     </function>
+ 
+-    <function name="IsVertexArrayAPPLE" exec="skip">
++    <function name="IsVertexArrayAPPLE" alias="IsVertexArray">
+         <param name="array" type="GLuint"/>
+ 	<return type="GLboolean"/>
+     </function>
+diff --git a/src/mapi/glapi/gen/gl_API.xml b/src/mapi/glapi/gen/gl_API.xml
+index 54506e9ecb3..4d98ed6a819 100644
+--- a/src/mapi/glapi/gen/gl_API.xml
++++ b/src/mapi/glapi/gen/gl_API.xml
+@@ -12948,12 +12948,12 @@
+     <enum name="BUFFER_FLUSHING_UNMAP_APPLE" count="1" value="0x8A13">
+         <size name="GetBufferParameteriv" mode="get"/>
+     </enum>
+-    <function name="BufferParameteriAPPLE" exec="skip">
++    <function name="BufferParameteriAPPLE">
+         <param name="target" type="GLenum"/>
+         <param name="pname" type="GLenum"/>
+         <param name="param" type="GLint"/>
+     </function>
+-    <function name="FlushMappedBufferRangeAPPLE" exec="skip">
++    <function name="FlushMappedBufferRangeAPPLE">
+         <param name="target" type="GLenum"/>
+         <param name="offset" type="GLintptr"/>
+         <param name="size" type="GLsizeiptr"/>
+@@ -13019,6 +13019,14 @@
+     </function>
+ </category>
+ 
++<category name="GL_APPLE_client_storage" number="270">
++    <enum name="UNPACK_CLIENT_STORAGE_APPLE"      value="0x85B2"/>
++</category>
++
++<category name="GL_APPLE_float_pixels" number="368">
++    <enum name="COLOR_FLOAT_APPLE"                value="0x8A0F"/>
++</category>
++
+ <xi:include href="EXT_separate_shader_objects.xml"
+ 	    xmlns:xi="http://www.w3.org/2001/XInclude"/>
+ 
+diff --git a/src/mapi/glapi/gen/static_data.py b/src/mapi/glapi/gen/static_data.py
+index 6accff1b231..952845ca5b9 100644
+--- a/src/mapi/glapi/gen/static_data.py
++++ b/src/mapi/glapi/gen/static_data.py
+@@ -1689,6 +1689,7 @@ offsets = {
+     "VertexAttribs2hvNV": 1653,
+     "VertexAttribs3hvNV": 1654,
+     "VertexAttribs4hvNV": 1655,
++    "BindVertexArrayAPPLE": 1656,
+ }
+ 
+ functions = [
+diff --git a/src/mesa/main/arrayobj.c b/src/mesa/main/arrayobj.c
+index 1537178a1e4..61bfdbf8919 100644
+--- a/src/mesa/main/arrayobj.c
++++ b/src/mesa/main/arrayobj.c
+@@ -967,7 +967,7 @@ _mesa_vao_unmap(struct gl_context *ctx, struct gl_vertex_array_object *vao)
+  * ARB version of glBindVertexArray()
+  */
+ static ALWAYS_INLINE void
+-bind_vertex_array(struct gl_context *ctx, GLuint id, bool no_error)
++bind_vertex_array(struct gl_context *ctx, GLuint id, bool no_error, bool arb)
+ {
+    struct gl_vertex_array_object *const oldObj = ctx->Array.VAO;
+    struct gl_vertex_array_object *newObj = NULL;
+@@ -995,6 +995,9 @@ bind_vertex_array(struct gl_context *ctx, GLuint id, bool no_error)
+          return;
+       }
+ 
++      /* The first bind, ARB or APPLE, decides the object's semantics. */
++      if (!newObj->EverBound)
++         newObj->ARBsemantics = arb;
+       newObj->EverBound = GL_TRUE;
+    }
+ 
+@@ -1025,7 +1028,7 @@ void GLAPIENTRY
+ _mesa_BindVertexArray_no_error(GLuint id)
+ {
+    GET_CURRENT_CONTEXT(ctx);
+-   bind_vertex_array(ctx, id, true);
++   bind_vertex_array(ctx, id, true, true);
+ }
+ 
+ 
+@@ -1033,7 +1036,26 @@ void GLAPIENTRY
+ _mesa_BindVertexArray(GLuint id)
+ {
+    GET_CURRENT_CONTEXT(ctx);
+-   bind_vertex_array(ctx, id, false);
++   bind_vertex_array(ctx, id, false, true);
++}
++
++
++/* GL_APPLE_vertex_array_object: binding an unused name creates the object. */
++void GLAPIENTRY
++_mesa_BindVertexArrayAPPLE(GLuint id)
++{
++   GET_CURRENT_CONTEXT(ctx);
++
++   if (id && !_mesa_lookup_vao(ctx, id)) {
++      struct gl_vertex_array_object *obj = _mesa_new_vao(ctx, id);
++
++      if (!obj) {
++         _mesa_error(ctx, GL_OUT_OF_MEMORY, "glBindVertexArrayAPPLE");
++         return;
++      }
++      _mesa_HashInsertLocked(ctx->Array.Objects, id, obj, false);
++   }
++   bind_vertex_array(ctx, id, false, false);
+ }
+ 
+ 
+diff --git a/src/mesa/main/arrayobj.h b/src/mesa/main/arrayobj.h
+index 59e2e0c2666..4000568c35b 100644
+--- a/src/mesa/main/arrayobj.h
++++ b/src/mesa/main/arrayobj.h
+@@ -354,6 +354,8 @@ _mesa_BindVertexArray_no_error(GLuint id);
+ 
+ void GLAPIENTRY _mesa_BindVertexArray( GLuint id );
+ 
++void GLAPIENTRY _mesa_BindVertexArrayAPPLE( GLuint id );
++
+ void GLAPIENTRY
+ _mesa_DeleteVertexArrays_no_error(GLsizei n, const GLuint *ids);
+ 
+diff --git a/src/mesa/main/attrib.c b/src/mesa/main/attrib.c
+index f9faf67df8e..8f1ef130ef7 100644
+--- a/src/mesa/main/attrib.c
++++ b/src/mesa/main/attrib.c
+@@ -1295,6 +1295,7 @@ copy_pixelstore(struct gl_context *ctx,
+    dst->SwapBytes = src->SwapBytes;
+    dst->LsbFirst = src->LsbFirst;
+    dst->Invert = src->Invert;
++   dst->ClientStorage = src->ClientStorage;
+    _mesa_reference_buffer_object(ctx, &dst->BufferObj, src->BufferObj);
+ }
+ 
+@@ -1407,6 +1408,7 @@ save_array_attrib(struct gl_context *ctx,
+    /* Set the Name, needed for restore, but do never overwrite.
+     * Needs to match value in the object hash. */
+    dest->VAO->Name = src->VAO->Name;
++   dest->VAO->ARBsemantics = src->VAO->ARBsemantics;
+    dest->VAO->NonDefaultStateMask = src->VAO->NonDefaultStateMask;
+    /* And copy all of the rest. */
+    copy_array_attrib(ctx, dest, src, false, src->VAO->NonDefaultStateMask);
+@@ -1428,19 +1430,23 @@ restore_array_attrib(struct gl_context *ctx,
+ {
+    bool is_vao_name_zero = src->VAO->Name == 0;
+ 
+-   /* The ARB_vertex_array_object spec says:
+-    *
+-    *     "BindVertexArray fails and an INVALID_OPERATION error is generated
+-    *     if array is not a name returned from a previous call to
+-    *     GenVertexArrays, or if such a name has since been deleted with
+-    *     DeleteVertexArrays."
+-    *
+-    * Therefore popping a deleted VAO cannot magically recreate it.
+-    */
+-   if (!is_vao_name_zero && !_mesa_IsVertexArray(src->VAO->Name))
+-      return;
+-
+-   _mesa_BindVertexArray(src->VAO->Name);
++   if (src->VAO->ARBsemantics) {
++      /* The ARB_vertex_array_object spec says:
++       *
++       *     "BindVertexArray fails and an INVALID_OPERATION error is generated
++       *     if array is not a name returned from a previous call to
++       *     GenVertexArrays, or if such a name has since been deleted with
++       *     DeleteVertexArrays."
++       *
++       * Therefore popping a deleted VAO cannot magically recreate it.
++       */
++      if (!_mesa_IsVertexArray(src->VAO->Name))
++         return;
++      _mesa_BindVertexArray(src->VAO->Name);
++   } else {
++      /* Binding an APPLE object creates it again if it was deleted. */
++      _mesa_BindVertexArrayAPPLE(src->VAO->Name);
++   }
+ 
+    /* Restore or recreate the buffer objects by the names ... */
+    if (is_vao_name_zero || !src->ArrayBufferObj ||
+diff --git a/src/mesa/main/bufferobj.c b/src/mesa/main/bufferobj.c
+index 486aac31a8a..d75cf011afc 100644
+--- a/src/mesa/main/bufferobj.c
++++ b/src/mesa/main/bufferobj.c
+@@ -2971,6 +2971,16 @@ get_buffer_parameter(struct gl_context *ctx,
+          goto invalid_pname;
+       *params = bufObj->StorageFlags;
+       break;
++   case GL_BUFFER_SERIALIZED_MODIFY_APPLE:
++      if (!_mesa_has_APPLE_flush_buffer_range(ctx))
++         goto invalid_pname;
++      *params = !(bufObj->AppleMapFlags & GL_MAP_UNSYNCHRONIZED_BIT);
++      break;
++   case GL_BUFFER_FLUSHING_UNMAP_APPLE:
++      if (!_mesa_has_APPLE_flush_buffer_range(ctx))
++         goto invalid_pname;
++      *params = !(bufObj->AppleMapFlags & GL_MAP_FLUSH_EXPLICIT_BIT);
++      break;
+    default:
+       goto invalid_pname;
+    }
+@@ -3685,6 +3695,16 @@ get_map_buffer_access_flags(struct gl_context *ctx, GLenum access,
+    }
+ }
+ 
++static GLbitfield
++apple_map_flags(const struct gl_buffer_object *bufObj, GLbitfield accessFlags)
++{
++   if (accessFlags == GL_MAP_WRITE_BIT)
++      return accessFlags | bufObj->AppleMapFlags;
++   if (accessFlags & GL_MAP_WRITE_BIT)
++      return accessFlags | (bufObj->AppleMapFlags & GL_MAP_FLUSH_EXPLICIT_BIT);
++   return accessFlags;
++}
++
+ void * GLAPIENTRY
+ _mesa_MapBuffer_no_error(GLenum target, GLenum access)
+ {
+@@ -3696,8 +3716,8 @@ _mesa_MapBuffer_no_error(GLenum target, GLenum access)
+    struct gl_buffer_object **bufObjPtr = get_buffer_target(ctx, target);
+    struct gl_buffer_object *bufObj = *bufObjPtr;
+ 
+-   return map_buffer_range(ctx, bufObj, 0, bufObj->Size, accessFlags,
+-                           "glMapBuffer");
++   return map_buffer_range(ctx, bufObj, 0, bufObj->Size,
++                           apple_map_flags(bufObj, accessFlags), "glMapBuffer");
+ }
+ 
+ void * GLAPIENTRY
+@@ -3720,8 +3740,8 @@ _mesa_MapBuffer(GLenum target, GLenum access)
+                                   "glMapBuffer"))
+       return NULL;
+ 
+-   return map_buffer_range(ctx, bufObj, 0, bufObj->Size, accessFlags,
+-                           "glMapBuffer");
++   return map_buffer_range(ctx, bufObj, 0, bufObj->Size,
++                           apple_map_flags(bufObj, accessFlags), "glMapBuffer");
+ }
+ 
+ void * GLAPIENTRY
+@@ -3797,7 +3817,8 @@ flush_mapped_buffer_range(struct gl_context *ctx,
+                           GLintptr offset, GLsizeiptr length,
+                           const char *func)
+ {
+-   if (!ctx->Extensions.ARB_map_buffer_range) {
++   if (!ctx->Extensions.ARB_map_buffer_range &&
++       !ctx->Extensions.APPLE_flush_buffer_range) {
+       _mesa_error(ctx, GL_INVALID_OPERATION,
+                   "%s(ARB_map_buffer_range not supported)", func);
+       return;
+@@ -3873,6 +3894,56 @@ _mesa_FlushMappedBufferRange(GLenum target, GLintptr offset,
+                              "glFlushMappedBufferRange");
+ }
+ 
++void GLAPIENTRY
++_mesa_BufferParameteriAPPLE(GLenum target, GLenum pname, GLint param)
++{
++   GET_CURRENT_CONTEXT(ctx);
++   struct gl_buffer_object *bufObj;
++   GLbitfield flag;
++
++   switch (pname) {
++   case GL_BUFFER_SERIALIZED_MODIFY_APPLE:
++      flag = GL_MAP_UNSYNCHRONIZED_BIT;
++      break;
++   case GL_BUFFER_FLUSHING_UNMAP_APPLE:
++      flag = GL_MAP_FLUSH_EXPLICIT_BIT;
++      break;
++   default:
++      _mesa_error(ctx, GL_INVALID_ENUM, "glBufferParameteriAPPLE(pname)");
++      return;
++   }
++
++   bufObj = get_buffer(ctx, "glBufferParameteriAPPLE", target,
++                       GL_INVALID_OPERATION);
++   if (!bufObj)
++      return;
++
++   if (param)
++      bufObj->AppleMapFlags &= ~flag;
++   else
++      bufObj->AppleMapFlags |= flag;
++}
++
++void GLAPIENTRY
++_mesa_FlushMappedBufferRangeAPPLE(GLenum target, GLintptr offset,
++                                  GLsizeiptr size)
++{
++   GET_CURRENT_CONTEXT(ctx);
++   struct gl_buffer_object *bufObj;
++
++   bufObj = get_buffer(ctx, "glFlushMappedBufferRangeAPPLE", target,
++                       GL_INVALID_OPERATION);
++   if (!bufObj)
++      return;
++
++   if (_mesa_bufferobj_mapped(bufObj, MAP_USER) &&
++       !(bufObj->Mappings[MAP_USER].AccessFlags & GL_MAP_FLUSH_EXPLICIT_BIT))
++      return;
++
++   flush_mapped_buffer_range(ctx, bufObj, offset, size,
++                             "glFlushMappedBufferRangeAPPLE");
++}
++
+ void GLAPIENTRY
+ _mesa_FlushMappedNamedBufferRange_no_error(GLuint buffer, GLintptr offset,
+                                            GLsizeiptr length)
+diff --git a/src/mesa/main/bufferobj.h b/src/mesa/main/bufferobj.h
+index 198bf74a02b..dd1afd353c3 100644
+--- a/src/mesa/main/bufferobj.h
++++ b/src/mesa/main/bufferobj.h
+@@ -423,6 +423,13 @@ void GLAPIENTRY
+ _mesa_FlushMappedBufferRange(GLenum target,
+                              GLintptr offset, GLsizeiptr length);
+ 
++void GLAPIENTRY
++_mesa_BufferParameteriAPPLE(GLenum target, GLenum pname, GLint param);
++
++void GLAPIENTRY
++_mesa_FlushMappedBufferRangeAPPLE(GLenum target, GLintptr offset,
++                                  GLsizeiptr size);
++
+ void GLAPIENTRY
+ _mesa_FlushMappedNamedBufferRange_no_error(GLuint buffer, GLintptr offset,
+                                            GLsizeiptr length);
+diff --git a/src/mesa/main/extensions_table.h b/src/mesa/main/extensions_table.h
+index 940a13be419..dafe3de9d1b 100644
+--- a/src/mesa/main/extensions_table.h
++++ b/src/mesa/main/extensions_table.h
+@@ -31,9 +31,18 @@ EXT(ANGLE_pack_reverse_row_order            , dummy_true
+ EXT(ANGLE_texture_compression_dxt3          , ANGLE_texture_compression_dxt          , GLL, GLC, ES1, ES2, 2011)
+ EXT(ANGLE_texture_compression_dxt5          , ANGLE_texture_compression_dxt          , GLL, GLC, ES1, ES2, 2011)
+ 
++EXT(APPLE_client_storage                    , APPLE_client_storage                   , GLL, GLC,  x ,  x , 2002)
++EXT(APPLE_fence                             , APPLE_fence                            , GLL,  x ,  x ,  x , 2002)
++EXT(APPLE_float_pixels                      , APPLE_float_pixels                     , GLL,  x ,  x ,  x , 2005)
++EXT(APPLE_flush_buffer_range                , APPLE_flush_buffer_range               , GLL,  x ,  x ,  x , 2008)
++EXT(APPLE_flush_render                      , APPLE_flush_render                     , GLL,  x ,  x ,  x , 2003)
+ EXT(APPLE_object_purgeable                  , APPLE_object_purgeable                 , GLL, GLC,  x ,  x , 2006)
+ EXT(APPLE_packed_pixels                     , dummy_true                             , GLL,  x ,  x ,  x , 2002)
+ EXT(APPLE_texture_max_level                 , dummy_true                             ,  x ,  x , ES1, ES2, 2009)
++EXT(APPLE_texture_range                     , APPLE_texture_range                    , GLL, GLC,  x ,  x , 2002)
++EXT(APPLE_transform_hint                    , APPLE_transform_hint                   , GLL,  x ,  x ,  x , 2002)
++EXT(APPLE_vertex_array_object               , APPLE_vertex_array_object              , GLL,  x ,  x ,  x , 2002)
++EXT(APPLE_ycbcr_422                         , APPLE_ycbcr_422                        , GLL,  x ,  x ,  x , 2002)
+ 
+ EXT(ARB_ES2_compatibility                   , ARB_ES2_compatibility                  , GLL, GLC,  x ,  x , 2009)
+ EXT(ARB_ES3_1_compatibility                 , ARB_ES3_1_compatibility                , GLL, GLC,  x ,  x , 2014)
+diff --git a/src/mesa/main/format_unpack.h b/src/mesa/main/format_unpack.h
+index 9baa2196b94..bd7f5b474b5 100644
+--- a/src/mesa/main/format_unpack.h
++++ b/src/mesa/main/format_unpack.h
+@@ -36,7 +36,8 @@ static inline void
+ _mesa_unpack_rgba_row(mesa_format format, uint32_t n,
+                       const void *src, float dst[][4])
+ {
+-   util_format_unpack_rgba(format, dst, src, n);
++   /* The rect variant also unpacks formats with 2x1 blocks, like YCbCr. */
++   util_format_unpack_rgba_rect(format, dst, 0, src, 0, n, 1);
+ }
+ 
+ extern void
+diff --git a/src/mesa/main/framebuffer.c b/src/mesa/main/framebuffer.c
+index de79ae0d85a..c388fdff819 100644
+--- a/src/mesa/main/framebuffer.c
++++ b/src/mesa/main/framebuffer.c
+@@ -706,6 +706,7 @@ renderbuffer_exists(struct gl_context *ctx,
+    case GL_BGRA_INTEGER_EXT:
+    case GL_LUMINANCE_INTEGER_EXT:
+    case GL_LUMINANCE_ALPHA_INTEGER_EXT:
++   case GL_YCBCR_422_APPLE:
+       if (reading) {
+          /* about to read from a color buffer */
+          const struct gl_renderbuffer *readBuf = fb->_ColorReadBuffer;
+diff --git a/src/mesa/main/get.c b/src/mesa/main/get.c
+index 2d8c0fcf02c..70781385a28 100644
+--- a/src/mesa/main/get.c
++++ b/src/mesa/main/get.c
+@@ -557,6 +557,8 @@ EXTRA_EXT(ARB_tessellation_shader);
+ EXTRA_EXT(ARB_shader_storage_buffer_object);
+ EXTRA_EXT(ARB_indirect_parameters);
+ EXTRA_EXT(ATI_meminfo);
++EXTRA_EXT(APPLE_client_storage);
++EXTRA_EXT(APPLE_float_pixels);
+ EXTRA_EXT(NVX_gpu_memory_info);
+ EXTRA_EXT(ARB_cull_distance);
+ EXTRA_EXT(EXT_window_rectangles);
+diff --git a/src/mesa/main/get_hash_params.py b/src/mesa/main/get_hash_params.py
+index bab7ddff2f0..2be0d74396e 100644
+--- a/src/mesa/main/get_hash_params.py
++++ b/src/mesa/main/get_hash_params.py
+@@ -986,6 +986,11 @@ descriptor=[
+   [ "TEXTURE_FREE_MEMORY_ATI", "LOC_CUSTOM, TYPE_INT_4, NO_OFFSET, extra_ATI_meminfo" ],
+   [ "RENDERBUFFER_FREE_MEMORY_ATI", "LOC_CUSTOM, TYPE_INT_4, NO_OFFSET, extra_ATI_meminfo" ],
+ 
++# GL_APPLE_client_storage
++  [ "UNPACK_CLIENT_STORAGE_APPLE", "CONTEXT_BOOL(Unpack.ClientStorage), extra_APPLE_client_storage" ],
++# GL_APPLE_float_pixels
++  [ "COLOR_FLOAT_APPLE", "CONST(0), extra_APPLE_float_pixels" ],
++
+ # GL_NVX_gpu_memory_info
+   [ "GPU_MEMORY_INFO_DEDICATED_VIDMEM_NVX", "LOC_CUSTOM, TYPE_INT, NO_OFFSET, extra_NVX_gpu_memory_info" ],
+   [ "GPU_MEMORY_INFO_TOTAL_AVAILABLE_MEMORY_NVX", "LOC_CUSTOM, TYPE_INT, NO_OFFSET, extra_NVX_gpu_memory_info" ],
+diff --git a/src/mesa/main/glformats.c b/src/mesa/main/glformats.c
+index 3e9b5c57bc6..39e9e3ad69f 100644
+--- a/src/mesa/main/glformats.c
++++ b/src/mesa/main/glformats.c
+@@ -389,6 +389,7 @@ _mesa_components_in_format(GLenum format)
+    case GL_LUMINANCE_ALPHA_INTEGER_EXT:
+    case GL_RG:
+    case GL_YCBCR_MESA:
++   case GL_YCBCR_422_APPLE:
+    case GL_DEPTH_STENCIL_EXT:
+    case GL_RG_INTEGER:
+       return 2;
+@@ -490,7 +491,7 @@ _mesa_bytes_per_pixel(GLenum format, GLenum type)
+          return -1;
+    case GL_UNSIGNED_SHORT_8_8_MESA:
+    case GL_UNSIGNED_SHORT_8_8_REV_MESA:
+-      if (format == GL_YCBCR_MESA)
++      if (format == GL_YCBCR_MESA || format == GL_YCBCR_422_APPLE)
+          return sizeof(GLushort);
+       else
+          return -1;
+@@ -1236,6 +1237,7 @@ _mesa_is_color_format(GLenum format)
+       case GL_RGB9_E5:
+       case GL_R11F_G11F_B10F:
+       case GL_RGB10_A2UI:
++      case GL_YCBCR_422_APPLE:
+          return GL_TRUE;
+       case GL_YCBCR_MESA:  /* not considered to be RGB */
+          FALLTHROUGH;
+@@ -2067,6 +2069,15 @@ _mesa_error_check_format_and_type(const struct gl_context *ctx,
+          else
+             return GL_INVALID_OPERATION;
+ 
++      case GL_YCBCR_422_APPLE:
++         if (!_mesa_has_APPLE_ycbcr_422(ctx))
++            return GL_INVALID_ENUM;
++         if (type == GL_UNSIGNED_SHORT_8_8_APPLE ||
++             type == GL_UNSIGNED_SHORT_8_8_REV_APPLE)
++            return GL_NO_ERROR;
++         else
++            return GL_INVALID_OPERATION;
++
+       case GL_DEPTH_STENCIL:
+          if (type == GL_UNSIGNED_INT_24_8)
+             return GL_NO_ERROR;
+@@ -3803,11 +3814,11 @@ _mesa_format_from_format_and_type(GLenum format, GLenum type)
+          return MESA_FORMAT_B8G8R8A8_UINT;
+       break;
+    case GL_UNSIGNED_SHORT_8_8_MESA:
+-      if (format == GL_YCBCR_MESA)
++      if (format == GL_YCBCR_MESA || format == GL_YCBCR_422_APPLE)
+          return MESA_FORMAT_YCBCR;
+       break;
+    case GL_UNSIGNED_SHORT_8_8_REV_MESA:
+-      if (format == GL_YCBCR_MESA)
++      if (format == GL_YCBCR_MESA || format == GL_YCBCR_422_APPLE)
+          return MESA_FORMAT_YCBCR_REV;
+       break;
+    case GL_UNSIGNED_INT_10F_11F_11F_REV:
+diff --git a/src/mesa/main/mtypes.h b/src/mesa/main/mtypes.h
+index b59d0738e6f..dc38b19856c 100644
+--- a/src/mesa/main/mtypes.h
++++ b/src/mesa/main/mtypes.h
+@@ -1404,6 +1404,7 @@ struct gl_buffer_object
+    GLboolean Written;   /**< Ever written to? (for debugging) */
+    GLboolean Purgeable; /**< Is the buffer purgeable under memory pressure? */
+    GLboolean Immutable; /**< GL_ARB_buffer_storage */
++   GLbitfield AppleMapFlags; /**< GL_MAP_* bits glMapBuffer adds */
+    gl_buffer_usage UsageHistory; /**< How has this buffer been used so far? */
+ 
+    /** Counters used for buffer usage warnings */
+@@ -1437,6 +1438,7 @@ struct gl_pixelstore_attrib
+    GLboolean SwapBytes;
+    GLboolean LsbFirst;
+    GLboolean Invert;        /**< GL_MESA_pack_invert */
++   GLboolean ClientStorage;
+    GLint CompressedBlockWidth;   /**< GL_ARB_compressed_texture_pixel_storage */
+    GLint CompressedBlockHeight;
+    GLint CompressedBlockDepth;
+@@ -1576,6 +1578,8 @@ struct gl_vertex_array_object
+     */
+    GLboolean EverBound;
+ 
++   GLboolean ARBsemantics;
++
+    /**
+     * Whether the VAO is changed by the application so often that some of
+     * the derived fields are not updated at all to decrease overhead.
+@@ -4510,7 +4514,16 @@ struct gl_extensions
+    GLboolean AMD_vertex_shader_layer;
+    GLboolean AMD_vertex_shader_viewport_index;
+    GLboolean ANDROID_extension_pack_es31a;
++   GLboolean APPLE_client_storage;
++   GLboolean APPLE_fence;
++   GLboolean APPLE_float_pixels;
++   GLboolean APPLE_flush_buffer_range;
++   GLboolean APPLE_flush_render;
+    GLboolean APPLE_object_purgeable;
++   GLboolean APPLE_texture_range;
++   GLboolean APPLE_transform_hint;
++   GLboolean APPLE_vertex_array_object;
++   GLboolean APPLE_ycbcr_422;
+    GLboolean ATI_meminfo;
+    GLboolean ATI_texture_compression_3dc;
+    GLboolean ATI_texture_mirror_once;
+diff --git a/src/mesa/main/pixelstore.c b/src/mesa/main/pixelstore.c
+index d1d1f038909..cf4bc4c913d 100644
+--- a/src/mesa/main/pixelstore.c
++++ b/src/mesa/main/pixelstore.c
+@@ -142,6 +142,11 @@ pixel_storei(GLenum pname, GLint param, bool no_error)
+             goto invalid_enum_error;
+          ctx->Unpack.LsbFirst = param ? GL_TRUE : GL_FALSE;
+          break;
++      case GL_UNPACK_CLIENT_STORAGE_APPLE:
++         if (!no_error && !_mesa_has_APPLE_client_storage(ctx))
++            goto invalid_enum_error;
++         ctx->Unpack.ClientStorage = param ? GL_TRUE : GL_FALSE;
++         break;
+       case GL_UNPACK_ROW_LENGTH:
+          if (!no_error && ctx->API == API_OPENGLES)
+             goto invalid_enum_error;
+diff --git a/src/mesa/main/varray.c b/src/mesa/main/varray.c
+index 4fc805ff9f9..3323b454228 100644
+--- a/src/mesa/main/varray.c
++++ b/src/mesa/main/varray.c
+@@ -848,8 +848,7 @@ validate_array(struct gl_context *ctx, const char *func,
+     *       to the ARRAY_BUFFER buffer object binding point (see section
+     *       2.9.6), and the pointer argument is not NULL."
+     */
+-   if (ptr != NULL && vao != ctx->Array.DefaultVAO &&
+-       !obj) {
++   if (ptr != NULL && vao->ARBsemantics && !obj) {
+       _mesa_error(ctx, GL_INVALID_OPERATION, "%s(non-VBO array)", func);
+       return;
+    }

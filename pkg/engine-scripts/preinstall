@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+
+RESOURCES=$3/System/Library/Frameworks/OpenGL.framework/Resources
+ENGINE=$RESOURCES/GLEngine.bundle
+APPLE=$RESOURCES/GLEngine.bundle.apple
+
+# A signed engine here is Apple's, new since the last install or put back by a system update: the saved copy must
+# match the system's CGL. dispatch-entries stays in the bundle, which sandboxed processes can read, and goes before the
+# copy so Apple's saved copy never holds it.
+rm -f "$ENGINE/dispatch-entries"
+if codesign -v "$ENGINE/GLEngine" 2>/dev/null; then
+    rm -rf "$APPLE"
+    cp -Rp "$ENGINE" "$APPLE"
+fi
+"$(dirname "$0")/macgl-dispatch-entries" "$APPLE/GLEngine" >"$ENGINE/dispatch-entries.new"
+chmod 644 "$ENGINE/dispatch-entries.new"
+mv -f "$ENGINE/dispatch-entries.new" "$ENGINE/dispatch-entries"
