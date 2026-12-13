@@ -362,7 +362,7 @@ IOReturn MacVirtIOGPUClient::resourceBack(MacVirtIOGPUClient *self, void *, IOEx
 IOReturn MacVirtIOGPUClient::iosurfaceDrawn(MacVirtIOGPUClient *self, void *, IOExternalMethodArguments *args)
 {
     const macgl_iosurface_drawn *in = static_cast<const macgl_iosurface_drawn *>(args->structureInput);
-    const MacglReadBack readBack = { in->width, in->height, in->stride, in->offset };
+    const MacGLReadBack readBack = { in->width, in->height, in->stride, in->offset };
     MacVirtIOGPUResource *resource;
     IOReturn ret = kIOReturnBadArgument;
     bool backed;

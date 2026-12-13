@@ -1,5 +1,6 @@
 #!/bin/sh
 set -e
+[ "$(id -u)" = 0 ] || exec sudo "$0"
 
 RESOURCES=/System/Library/Frameworks/OpenGL.framework/Resources
 ENGINE=$RESOURCES/GLEngine.bundle
@@ -12,12 +13,13 @@ elif [ -d "$APPLE" ]; then
     rm -rf "$ENGINE"
     mv "$APPLE" "$ENGINE"
 fi
-if [ -f "/Library/Application Support/macgl/library-validation" ]; then
+if [ -f "/Library/Application Support/MacGL/library-validation" ]; then
     defaults delete /Library/Preferences/com.apple.security.libraryvalidation DisableLibraryValidation || true
 fi
 rm -rf /System/Library/Extensions/MacVirtIOGPU.kext /Library/LaunchAgents/org.macgl.display.plist \
-    "/Library/Application Support/macgl"
+    "/Library/Application Support/MacGL"
 for id in $(pkgutil --pkgs | grep '^org\.macgl\.pkg\.'); do
     pkgutil --forget "$id"
 done
 kextcache -update-volume /
+echo "MacGL is removed: restart to finish."

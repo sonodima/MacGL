@@ -34,15 +34,15 @@ public:
     void refundWired(uint64_t bytes);
     IOReturn callPlatformFunction(const OSSymbol *name, bool wait, void *p1, void *p2, void *p3, void *p4) override;
     IOReturn surfaceDrawn(task_t task, uint32_t surface, MacVirtIOGPUResource *resource,
-                          const MacglReadBack *readBack);
+                          const MacGLReadBack *readBack);
     void surfaceResourceGone(MacVirtIOGPUResource *resource);
 
 private:
     OSArray *snapshotSurfaces();
     void publishVideoMemory();
     static bool serializeStatistics(void *target, void *, OSSerialize *serializer);
-    static IOReturn readBack(void *host, OSObject *resource, const MacglReadBack *readBack);
-    IOService *copySurfaceCache(MacglSurfaceCache *cache);
+    static IOReturn readBack(void *host, OSObject *resource, const MacGLReadBack *readBack);
+    IOService *copySurfaceCache(MacGLSurfaceCache *cache);
 
     VirtIOGPU *gpu_ = nullptr;
     MacVirtIOGPU *framebuffer_ = nullptr;
@@ -53,7 +53,7 @@ private:
     uint64_t wiredBytes_ = 0;
     uint64_t videoMemory_ = 0;
     IOService *surfaceCachePlugin_ = nullptr; // under lock_
-    MacglSurfaceCache surfaceCache_ = {};
+    MacGLSurfaceCache surfaceCache_ = {};
 };
 
 #endif

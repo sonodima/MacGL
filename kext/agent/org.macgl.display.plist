@@ -6,7 +6,7 @@
 	<string>org.macgl.display</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Library/Application Support/macgl/macgl-display</string>
+		<string>/Library/Application Support/MacGL/macgl-display</string>
 	</array>
 	<key>LimitLoadToSessionType</key>
 	<string>Aqua</string>

@@ -53,7 +53,7 @@ public:
     IOSurface *surface = nullptr;
     IOSurfaceDeviceCache *cache = nullptr;
     OSObject *resource = nullptr; // under the plugin's lock
-    MacglReadBack readBack = {};
+    MacGLReadBack readBack = {};
     bool drawn = false; // the resource is newer than the IOSurface's memory; under the plugin's lock
 };
 
@@ -69,7 +69,7 @@ public:
 
 private:
     static IOReturn drawn(void *cache, task_t task, uint32_t surface, OSObject *resource,
-                          const MacglReadBack *readBack);
+                          const MacGLReadBack *readBack);
     static void resourceGone(void *cache, OSObject *resource);
     static void control(void *key, IOSurfaceDeviceCache *cache, unsigned int op, unsigned long long,
                         unsigned long long);
@@ -77,7 +77,7 @@ private:
     IOReturn readBack(MacVirtIOGPUIOSurfaceRecord *record);
 
     IOService *root_ = nullptr;
-    MacglSurfaceCacheHost host_ = {};
+    MacGLSurfaceCacheHost host_ = {};
     IOLock *lock_ = nullptr;
     OSArray *records_ = nullptr; // under lock_
 };
@@ -86,7 +86,7 @@ OSDefineMetaClassAndStructors(MacVirtIOGPUIOSurface, IOService)
 
 bool MacVirtIOGPUIOSurface::start(IOService *provider)
 {
-    MacglSurfaceCache table = { this, drawn, resourceGone };
+    MacGLSurfaceCache table = { this, drawn, resourceGone };
     OSDictionary *matching = serviceMatching("IOSurfaceRoot");
 
     if (!IOService::start(provider))
@@ -147,7 +147,7 @@ IOReturn MacVirtIOGPUIOSurface::readBack(MacVirtIOGPUIOSurfaceRecord *record)
 
 /* Index 1, not 0: IOSurface pages off a cache whose index or id differs from the locker's, and a CPU lock is (0, 0). */
 IOReturn MacVirtIOGPUIOSurface::drawn(void *self_, task_t task, uint32_t id, OSObject *resource,
-                                      const MacglReadBack *readBack)
+                                      const MacGLReadBack *readBack)
 {
     MacVirtIOGPUIOSurface *self = static_cast<MacVirtIOGPUIOSurface *>(self_);
     IOSurface *surface = reinterpret_cast<IOSurfaceRoot *>(self->root_)->lookupSurface(id, task);

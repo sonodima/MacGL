@@ -51,7 +51,7 @@ echo "$patches" > $src/.patched
 """
 
 [tasks.build]
-description = "The installer for every release, build/macgl/macgl.pkg"
+description = "The installer for every release, build/MacGL.pkg"
 depends = ["setup", "mesa"]
 run = """
 #!/usr/bin/env bash
@@ -76,7 +76,7 @@ pkg/build-pkg.sh
 """
 
 [tasks.release]
-description = "Build build/macgl/macgl.pkg and publish it as the GitHub release of the kext version, at HEAD"
+description = "Build build/MacGL.pkg and publish it as the GitHub release of the kext version, at HEAD"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
@@ -85,5 +85,5 @@ git fetch -q origin main
 git merge-base --is-ancestor HEAD origin/main || { echo "push HEAD first" >&2; exit 1; }
 mise run -q build
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' kext/Info.plist)
-gh release create v$version build/macgl/macgl.pkg --target $(git rev-parse HEAD) --title "MacGL $version" --generate-notes
+gh release create v$version build/MacGL.pkg --target $(git rev-parse HEAD) --title "MacGL $version" --generate-notes
 """

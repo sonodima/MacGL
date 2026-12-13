@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC=$ROOT/pkg
 BUILD=$ROOT/build
-OUT=$BUILD/macgl/pkg
-PRODUCT=$BUILD/macgl/macgl.pkg
+OUT=$BUILD/pkg
+PRODUCT=$BUILD/MacGL.pkg
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$ROOT/kext/Info.plist")
 FRONTEND=src/gallium/frontends/macgl
 KEXT=$OUT/kext/MacVirtIOGPU.kext/Contents
@@ -26,7 +26,7 @@ find "$OUT/kext" -type d -exec chmod 755 {} +
 find "$OUT/kext" -type f -exec chmod 644 {} +
 xcrun lipo -create "$BUILD"/mesa-{x86_64,i386}/$FRONTEND/GLEngine.bundle -output "$OUT/engine/GLEngine"
 chmod 755 "$OUT/engine/GLEngine"
-install -m 755 "$BUILD/kext-x86_64/macgl-display" "$SRC/uninstall.sh" "$OUT/support/"
+install -m 755 "$BUILD/kext-x86_64/macgl-display" "$SRC/Uninstall MacGL.command" "$OUT/support/"
 install -m 644 "$ROOT/kext/agent/org.macgl.display.plist" "$OUT/agent/"
 install -m 755 "$SRC"/engine-scripts/* "$BUILD/mesa-x86_64/$FRONTEND/macgl-dispatch-entries" "$OUT/engine-scripts/"
 
@@ -39,7 +39,7 @@ pkgbuild --analyze --root "$OUT/kext" "$OUT/kext.plist" >/dev/null
 plutil -replace 0.BundleIsVersionChecked -bool NO "$OUT/kext.plist"
 build_component kext /System/Library/Extensions --component-plist "$OUT/kext.plist" --scripts "$SRC/kext-scripts"
 build_component engine /System/Library/Frameworks/OpenGL.framework/Resources/GLEngine.bundle --scripts "$OUT/engine-scripts"
-build_component support "/Library/Application Support/macgl"
+build_component support "/Library/Application Support/MacGL"
 build_component agent /Library/LaunchAgents
 
 # macOS tags every built file with an extended attribute that pkgbuild stores as an AppleDouble "._" entry.

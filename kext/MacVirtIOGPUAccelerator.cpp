@@ -244,13 +244,13 @@ void MacVirtIOGPUAccelerator::refundWired(uint64_t bytes)
 IOReturn MacVirtIOGPUAccelerator::callPlatformFunction(const OSSymbol *name, bool wait, void *p1, void *p2, void *p3,
                                                        void *p4)
 {
-    const MacglSurfaceCache *cache = static_cast<const MacglSurfaceCache *>(p1);
+    const MacGLSurfaceCache *cache = static_cast<const MacGLSurfaceCache *>(p1);
     IOService *plugin = static_cast<IOService *>(p2), *old;
 
     if (!name->isEqualTo(MACGL_SURFACE_CACHE_FUNCTION))
         return IOAccelerator::callPlatformFunction(name, wait, p1, p2, p3, p4);
     if (cache) {
-        MacglSurfaceCacheHost *host = static_cast<MacglSurfaceCacheHost *>(p3);
+        MacGLSurfaceCacheHost *host = static_cast<MacGLSurfaceCacheHost *>(p3);
         host->host = this;
         host->readBack = readBack;
         plugin->retain();
@@ -258,13 +258,13 @@ IOReturn MacVirtIOGPUAccelerator::callPlatformFunction(const OSSymbol *name, boo
     IOLockLock(lock_);
     old = surfaceCachePlugin_;
     surfaceCachePlugin_ = cache ? plugin : nullptr;
-    surfaceCache_ = cache ? *cache : MacglSurfaceCache();
+    surfaceCache_ = cache ? *cache : MacGLSurfaceCache();
     IOLockUnlock(lock_);
     OSSafeReleaseNULL(old);
     return kIOReturnSuccess;
 }
 
-IOService *MacVirtIOGPUAccelerator::copySurfaceCache(MacglSurfaceCache *cache)
+IOService *MacVirtIOGPUAccelerator::copySurfaceCache(MacGLSurfaceCache *cache)
 {
     IOService *plugin;
 
@@ -278,9 +278,9 @@ IOService *MacVirtIOGPUAccelerator::copySurfaceCache(MacglSurfaceCache *cache)
 }
 
 IOReturn MacVirtIOGPUAccelerator::surfaceDrawn(task_t task, uint32_t surface, MacVirtIOGPUResource *resource,
-                                               const MacglReadBack *readBack)
+                                               const MacGLReadBack *readBack)
 {
-    MacglSurfaceCache cache;
+    MacGLSurfaceCache cache;
     IOService *plugin = copySurfaceCache(&cache);
     IOReturn ret;
 
@@ -293,7 +293,7 @@ IOReturn MacVirtIOGPUAccelerator::surfaceDrawn(task_t task, uint32_t surface, Ma
 
 void MacVirtIOGPUAccelerator::surfaceResourceGone(MacVirtIOGPUResource *resource)
 {
-    MacglSurfaceCache cache;
+    MacGLSurfaceCache cache;
     IOService *plugin = copySurfaceCache(&cache);
 
     if (!plugin)
@@ -303,7 +303,7 @@ void MacVirtIOGPUAccelerator::surfaceResourceGone(MacVirtIOGPUResource *resource
 }
 
 /* Context 0: the transfer runs whichever process locks the IOSurface. It follows the drawing on the control queue. */
-IOReturn MacVirtIOGPUAccelerator::readBack(void *host, OSObject *object, const MacglReadBack *readBack)
+IOReturn MacVirtIOGPUAccelerator::readBack(void *host, OSObject *object, const MacGLReadBack *readBack)
 {
     MacVirtIOGPUAccelerator *self = static_cast<MacVirtIOGPUAccelerator *>(host);
     MacVirtIOGPUResource *resource = OSDynamicCast(MacVirtIOGPUResource, object);

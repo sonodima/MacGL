@@ -19,7 +19,7 @@ void macgl_log(const char *fmt, ...)
     if (!macgl_debug)
         return;
     va_start(args, fmt);
-    fputs("macgl: ", stderr);
+    fputs("MacGL: ", stderr);
     vfprintf(stderr, fmt, args);
     fputc('\n', stderr);
     va_end(args);

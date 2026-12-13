@@ -9,8 +9,8 @@
 #define MACGL_FRAMEBUFFER_CLASS "MacVirtIOGPU"
 /* A kIOMessageServicePropertyChange to the framebuffer's interest clients says these changed, once WindowServer lists
  * a mode of that size. */
-#define MACGL_HOST_WIDTH_KEY "MacglHostWidth"
-#define MACGL_HOST_HEIGHT_KEY "MacglHostHeight"
+#define MACGL_HOST_WIDTH_KEY "MacGLHostWidth"
+#define MACGL_HOST_HEIGHT_KEY "MacGLHostHeight"
 
 /* SCREEN_ATTACH imports the screen once per client: a second attach adds nothing, and RESOURCE_DETACH of its handle
  * ends the import. */

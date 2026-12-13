@@ -22,13 +22,17 @@ MacGL brings back hardware-accelerated OpenGL, restoring smooth UI rendering, Mi
 
 Make sure your host runs QEMU with `virtio-vga-gl` and virglrenderer enabled.
 
-Download `macgl.pkg` from the [releases page](https://github.com/sonodima/macgl/releases), run it inside the guest, and reboot. The same installer works across all supported OS versions.
+Download `MacGL.pkg` from the [releases page](https://github.com/sonodima/MacGL/releases), run it inside the guest, and reboot. The same installer works across all supported OS versions.
 
 Because the kext is unsigned, you'll need a few workarounds depending on your macOS version:
 
 - **10.10:** Add `kext-dev-mode=1` to your boot-args.
 - **10.11+:** Partially disable SIP to allow unsigned kexts, `/System` modifications, and `task_for_pid` _(set `csr-active-config` to `0x7`, or simply run `csrutil disable`)_.
-- **10.12 – 10.13:** Apple restricts system processes to loading only Apple-signed libraries. The installer disables library validation system-wide to work around this. Running `/Library/Application Support/macgl/uninstall.sh` will revert this change.
+- **10.12 – 10.13:** Apple restricts system processes to loading only Apple-signed libraries. The installer disables library validation system-wide to work around this. The uninstaller reverts this change.
+
+## Uninstallation
+
+Double-click `/Library/Application Support/MacGL/Uninstall MacGL.command`, enter your password, and reboot.
 
 ## Building
 
@@ -37,7 +41,7 @@ You will need Xcode, [mise](https://mise.jdx.dev), and `Xcode_4.2_4C199.dmg` _(a
 ```sh
 mise install
 mise run sdk path/to/Xcode_4.2_4C199.dmg
-mise run build    # build/macgl/macgl.pkg
+mise run build    # build/MacGL.pkg
 ```
 
 ## Limitations

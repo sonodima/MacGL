@@ -9,21 +9,21 @@
  * with these tables. */
 #define MACGL_SURFACE_CACHE_FUNCTION "org.macgl.SurfaceCache"
 
-struct MacglReadBack {
+struct MacGLReadBack {
     uint32_t width;
     uint32_t height;
     uint32_t stride;
     uint64_t offset;
 };
 
-struct MacglSurfaceCacheHost {
+struct MacGLSurfaceCacheHost {
     void *host;
-    IOReturn (*readBack)(void *host, OSObject *resource, const MacglReadBack *readBack);
+    IOReturn (*readBack)(void *host, OSObject *resource, const MacGLReadBack *readBack);
 };
 
-struct MacglSurfaceCache {
+struct MacGLSurfaceCache {
     void *cache;
-    IOReturn (*drawn)(void *cache, task_t task, uint32_t surface, OSObject *resource, const MacglReadBack *readBack);
+    IOReturn (*drawn)(void *cache, task_t task, uint32_t surface, OSObject *resource, const MacGLReadBack *readBack);
     /* Called before the resource goes: what only it holds is written into the IOSurface first. */
     void (*resourceGone)(void *cache, OSObject *resource);
 };

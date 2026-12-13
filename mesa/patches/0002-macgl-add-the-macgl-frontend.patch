@@ -4,7 +4,7 @@ Date: Sat, 21 Nov 2026 16:42:24 +0100
 Subject: [PATCH] macgl: add the macgl frontend
 
 Adds the macgl option and the src/gallium/frontends/macgl directory,
-which links to macgl's engine. With it virgl builds without the
+which links to MacGL's engine. With it virgl builds without the
 DRM and vtest winsys, and xmlconfig is left out.
 ---
  meson.build                           | 3 +++
@@ -41,7 +41,7 @@ index 6889646594f..4450c60a53b 100644
 +  'macgl',
 +  type : 'boolean',
 +  value : false,
-+  description : 'build the macgl GLEngine replacement (Mac OS X OpenGL.framework/Resources/GLEngine.bundle)'
++  description : 'build the MacGL GLEngine replacement (Mac OS X OpenGL.framework/Resources/GLEngine.bundle)'
 +)
 diff --git a/src/gallium/drivers/virgl/meson.build b/src/gallium/drivers/virgl/meson.build
 index b3adb120719..cac6d0cf854 100644
